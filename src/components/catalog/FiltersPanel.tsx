@@ -22,31 +22,35 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
     );
 }
 
-function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) {
+/* Fila con casilla; la descripción opcional va siempre debajo del nombre (todas alineadas) */
+function CheckRow({ checked, onChange, children, description }: { checked: boolean; onChange: () => void; children: ReactNode; description?: string }) {
     return (
         <button
             type="button"
             role="checkbox"
             aria-checked={checked}
             onClick={onChange}
-            className="flex w-full items-center gap-3 rounded-lg py-1 text-left text-sm text-gray-700 hover:text-gray-900"
+            className={`flex w-full gap-3 rounded-lg py-1 text-left text-sm text-gray-700 hover:text-gray-900 ${description ? "items-start" : "items-center"}`}
         >
             <span
                 aria-hidden="true"
-                className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border transition-colors duration-150 ${
-                    checked ? "border-gray-900 bg-brand text-gray-900" : "border-gray-300 bg-white"
+                className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border transition-colors duration-300 ${description ? "mt-px" : ""} ${
+                    checked ? "border-brand bg-brand text-gray-900" : "border-gray-300 bg-white"
                 }`}
             >
                 {checked && <Check size={12} strokeWidth={3} />}
             </span>
-            <span className="min-w-0 flex-1">{children}</span>
+            <span className="min-w-0 flex-1">
+                <span className="block leading-5">{children}</span>
+                {description && <span className="block text-xs leading-4 text-gray-400">{description}</span>}
+            </span>
         </button>
     );
 }
 
 const chip = (active: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
-        active ? "border-gray-900 bg-brand text-gray-900" :"border-gray-200 bg-white text-gray-700 hover:border-gray-400"
+    `rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-300 ${
+        active ? "border-brand bg-brand text-gray-900" : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
     }`;
 
 export default function FiltersPanel({ api, showCategory = true }: FiltersPanelProps) {
@@ -117,17 +121,15 @@ export default function FiltersPanel({ api, showCategory = true }: FiltersPanelP
             </FilterGroup>
 
             <FilterGroup title="Estado">
-                <div className="space-y-1">
+                <div className="space-y-2">
                     {CONDITIONS.map((c) => (
                         <CheckRow
                             key={c.id}
                             checked={filters.status === c.id}
                             onChange={() => update({ status: filters.status === c.id ? undefined : c.id })}
+                            description={c.hint}
                         >
-                            <span className="flex items-baseline justify-between gap-2">
-                                <span>{c.name}</span>
-                                <span className="text-xs text-gray-400">{c.hint}</span>
-                            </span>
+                            {c.name}
                         </CheckRow>
                     ))}
                 </div>

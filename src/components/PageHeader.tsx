@@ -25,7 +25,7 @@ export default function PageHeader({ crumbs, title, isLoading = false, descripti
                             {i > 0 && <ChevronRight size={14} className="text-gray-300" aria-hidden="true" />}
                             <li>
                                 {crumb.to ? (
-                                    <Link to={crumb.to} className="transition-colors duration-150 hover:text-gray-900">{crumb.label}</Link>
+                                    <Link to={crumb.to} className="transition-colors duration-300 hover:text-gray-900">{crumb.label}</Link>
                                 ) : (
                                     <span className="font-medium text-gray-900" aria-current="page">{crumb.label}</span>
                                 )}
@@ -41,7 +41,7 @@ export default function PageHeader({ crumbs, title, isLoading = false, descripti
                 <div className="h-10 w-2/3 max-w-md animate-pulse rounded-xl bg-gray-200/70 md:h-12" />
             )}
 
-            {description && <div className="max-w-3xl text-sm leading-relaxed text-gray-500 md:text-base">{description}</div>}
+            {description && <div className="max-w-2xl text-sm leading-relaxed text-gray-500 md:text-base">{description}</div>}
         </header>
     );
 }

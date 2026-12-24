@@ -1,5 +1,6 @@
 import YouTubeEmbed from "../components/YoutubeEmbed";
 import SectionTitle from "../components/SectionTitle";
+import { usePageTitle } from "../lib/usePageTitle";
 
 interface Add {
     title: string
@@ -37,6 +38,7 @@ const tips: Tip[] = [
 ]
 
 export default function EndFastTech() {
+    usePageTitle("Quiénes somos");
     return (
         <div className="space-y-10">
 

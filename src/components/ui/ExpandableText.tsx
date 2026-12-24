@@ -49,7 +49,7 @@ export default function ExpandableText({ children, lines, className, fadeClassNa
         <div>
             <div
                 id={id}
-                className="relative overflow-hidden transition-[height] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="relative overflow-hidden transition-[height] [transition-duration:350ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]"
                 // Hasta medir (primer render) se limita con max-height para no mostrar el texto entero un instante
                 style={size ? { height } : { maxHeight: `${lines * 1.75}em` }}
             >
@@ -71,7 +71,7 @@ export default function ExpandableText({ children, lines, className, fadeClassNa
                     onClick={() => setExpanded(v => !v)}
                     aria-expanded={expanded}
                     aria-controls={id}
-                    className="mt-2 text-sm font-semibold text-gray-900 underline decoration-brand-strong decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-gray-900"
+                    className="mt-2 text-sm font-semibold text-gray-900 underline decoration-brand-strong decoration-2 underline-offset-4 transition-colors duration-300 hover:decoration-gray-900"
                 >
                     {expanded ? "Leer menos" : "Leer más"}
                 </button>

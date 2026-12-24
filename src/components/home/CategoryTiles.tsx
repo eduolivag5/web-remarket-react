@@ -19,7 +19,7 @@ function FromPrice({ filters }: { filters: ProductFilters }) {
 }
 
 /*
- * Imágenes de "Los más buscados" de backmarket.es (320x180, producto recortado sobre blanco).
+ * Imágenes de "Los más buscados" servidas desde Contentful (320x180, producto recortado sobre blanco).
  * Las marcas van por categoría en la API: Apple = 1 (móviles), 5 (tablets), 9 (portátiles).
  */
 const tiles: { name: string; to: string; filters: ProductFilters; image: string }[] = [
@@ -77,7 +77,7 @@ export default function CategoryTiles() {
                     <li key={t.name} className="w-[38%] shrink-0 snap-start sm:w-[calc((100%-2.25rem)/4)] lg:w-auto">
                         <Link to={t.to} className="card-interactive group flex h-full flex-col overflow-hidden p-1.5">
                             {/* PNG con transparencia: el fondo se pone lima al pasar el ratón */}
-                            <div className="flex aspect-[16/10] items-center justify-center rounded-xl bg-gray-100 p-2 transition-colors duration-200 group-hover:bg-brand">
+                            <div className="flex aspect-[16/10] items-center justify-center rounded-xl bg-gray-100 p-2 transition-colors duration-300 group-hover:bg-brand">
                                 <img
                                     src={ctfImage(t.image)}
                                     alt=""

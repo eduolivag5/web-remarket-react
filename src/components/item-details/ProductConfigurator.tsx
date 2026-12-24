@@ -64,6 +64,11 @@ export default function ProductConfigurator({ item }: { item: Product }) {
                 selectedColor={selectedColor}
                 selectedStatus={selectedStatus}
                 selectedStorage={selectedStorage}
+                salesStatus={salesStatus}
+                sortedItemPrices={sortedItemPrices}
+                batteryPrices={batteryPrices}
+                storagePrices={storagePrices}
+                colorPrices={colorPrices}
             />
         </div>
     );

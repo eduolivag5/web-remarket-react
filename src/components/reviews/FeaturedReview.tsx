@@ -20,7 +20,7 @@ export default function FeaturedReview({ review, className = "" }: { review: Rev
                 />
                 <Link
                     to={`/products/details/${review.productId}`}
-                    className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-card transition-colors duration-150 hover:bg-gray-900 hover:text-white"
+                    className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-card transition-colors duration-300 hover:bg-gray-900 hover:text-white"
                 >
                     <span className="truncate">{review.productNameShort}</span>
                     <ArrowUpRight size={14} className="shrink-0" />

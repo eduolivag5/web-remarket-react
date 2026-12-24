@@ -24,7 +24,7 @@ const checkpointsList: CheckpointItemType[] = [
 
 export default function Checkpoints() {
     return (
-        <section className="card p-6 md:p-8">
+        <section className="py-2">
             <div className="mb-6 space-y-1.5 text-center">
                 <p className="eyebrow">Calidad verificada</p>
                 <h2 className="text-lg font-semibold text-gray-900 md:text-xl">
@@ -34,7 +34,7 @@ export default function Checkpoints() {
             <ul className="no-scrollbar -mx-2 flex gap-2 overflow-x-auto px-2 md:grid md:grid-cols-7 md:overflow-visible">
                 {checkpointsList.map((item) => (
                     <li key={item.name} className="flex w-28 shrink-0 flex-col items-center gap-2 rounded-xl p-3 text-center text-gray-700 md:w-auto">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-50 [&_svg]:h-6 [&_svg]:w-6">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white ring-1 ring-gray-200/80 [&_svg]:h-6 [&_svg]:w-6">
                             <item.icon />
                         </span>
                         <span className="text-xs font-medium leading-snug">{item.name}</span>

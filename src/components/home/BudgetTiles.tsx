@@ -113,13 +113,13 @@ export default function BudgetTiles() {
                 {budgets.map((b, i) => (
                     <Link key={b.value} to={b.to} className="card-interactive group flex flex-col gap-4 p-2">
                         {/* Panel superior: rango y barra; se pone lima al pasar el ratón */}
-                        <div className="flex flex-col gap-5 rounded-xl bg-gray-100 p-4 transition-colors duration-200 group-hover:bg-brand md:p-5">
+                        <div className="flex flex-col gap-5 rounded-xl bg-gray-100 p-4 transition-colors duration-300 group-hover:bg-brand md:p-5">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <p className="text-xs font-medium text-gray-500">{b.label}</p>
                                     <p className="font-dm-serif text-3xl leading-tight tabular-nums text-gray-900">{b.value}</p>
                                 </div>
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-gray-900 transition-colors duration-150 group-hover:bg-gray-900 group-hover:text-white">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-gray-900 transition-colors duration-300 group-hover:bg-gray-900 group-hover:text-white">
                                     <ArrowRight size={16} />
                                 </span>
                             </div>

@@ -8,8 +8,8 @@ export default {
   theme: {
   	extend: {
 		fontFamily: {
-			sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-			'dm-serif': ['"DM Serif Display"', 'Georgia', 'serif'],
+			sans: ['"DM Sans"', '"DM Sans Fallback"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+			'dm-serif': ['"DM Serif Display"', '"DM Serif Display Fallback"', 'Georgia', 'serif'],
 		},
 		boxShadow: {
 			card: '0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06)',
@@ -24,7 +24,7 @@ export default {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
-			// Color de marca (lima de Back Market): siempre con texto oscuro encima
+			// Color de marca (lima de ReMarket): siempre con texto oscuro encima
 			brand: {
 				DEFAULT: '#e3f77e',
 				soft: '#f4fcd2',
@@ -92,6 +92,13 @@ export default {
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out'
+  		},
+  		// Transiciones de hover más suaves en toda la web (transition-colors, transition…)
+  		transitionDuration: {
+  			DEFAULT: '300ms'
+  		},
+  		transitionTimingFunction: {
+  			DEFAULT: 'cubic-bezier(0.25, 0.1, 0.25, 1)'
   		}
   	}
   },

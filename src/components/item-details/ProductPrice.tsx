@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Heart } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { InfoItem } from '../InfoItem';
 import ShippingIcon from '../../icons/Shipping';
 import GarantiaIcon from '../../icons/Garantia';
@@ -24,6 +25,18 @@ export default function ProductPrice({ item }: { item: Product }) {
 
     const scrollToBuy = () => document.getElementById("buy")?.scrollIntoView({ behavior: "smooth" });
 
+    // Elegir un estado aquí lo preselecciona en el configurador (vía ?estado=) y baja hasta él
+    const [params, setParams] = useSearchParams();
+    const activeStatus = params.get("estado")?.toLowerCase();
+    const pickStatus = (status: string) => {
+        setParams(prev => {
+            const next = new URLSearchParams(prev);
+            next.set("estado", status);
+            return next;
+        }, { replace: true, preventScrollReset: true });
+        document.getElementById("product-status")?.scrollIntoView({ behavior: "smooth" });
+    };
+
     return (
         <div className="space-y-6">
             <div className="space-y-3">
@@ -42,7 +55,7 @@ export default function ProductPrice({ item }: { item: Product }) {
                         {savings > 0 && (
                             <>
                                 <span className="text-sm tabular-nums text-gray-400 line-through">{formatPrice(highPrice)} nuevo</span>
-                                <span className="badge-brand">Ahorra {formatPrice(savings)}</span>
+                                <span className="badge-discount">Ahorra {formatPrice(savings)}</span>
                             </>
                         )}
                     </div>
@@ -54,8 +67,13 @@ export default function ProductPrice({ item }: { item: Product }) {
                     {[...item.prices].sort((a, b) => a.price - b.price).map((p) => (
                         <button
                             key={p.status}
-                            onClick={scrollToBuy}
-                            className="rounded-xl border border-gray-200 px-3 py-2.5 text-left transition-colors duration-150 hover:border-gray-900"
+                            onClick={() => pickStatus(p.status)}
+                            aria-pressed={activeStatus === p.status.toLowerCase()}
+                            className={`rounded-xl border px-3 py-2.5 text-left transition-colors duration-300 ${
+                                activeStatus === p.status.toLowerCase()
+                                    ? "border-gray-900 bg-brand-soft"
+                                    : "border-gray-200 hover:border-gray-900"
+                            }`}
                         >
                             <span className="block text-xs text-gray-500">{p.status}</span>
                             <span className="block font-semibold tabular-nums text-gray-900">{formatPrice(p.price)}</span>

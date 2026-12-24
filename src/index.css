@@ -2,8 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fuentes propias (OFL, subconjunto latín: cubre todo el español). Precargadas en index.html */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Serif Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/dm-serif-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Fuentes de respaldo con las medidas de DM Sans / DM Serif Display (medidas en el navegador).
+ * Mientras llegan las fuentes web el texto ocupa lo mismo, así que al cambiar de fuente
+ * nada se recoloca (sin saltos de posición al cargar).
+ */
+/* Una cara por grosor: con una sola, el navegador "inventa" la negrita (más estrecha) y los textos en negrita cambiaban de línea */
+@font-face {
+  font-family: "DM Sans Fallback";
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 92.5%;
+  ascent-override: 107.0%;
+  descent-override: 33.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Sans Fallback";
+  font-weight: 500;
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 94%;
+  ascent-override: 105.3%;
+  descent-override: 33.0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Sans Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold");
+  size-adjust: 90.7%;
+  ascent-override: 109.2%;
+  descent-override: 34.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Sans Fallback";
+  font-weight: 700 800;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold");
+  size-adjust: 92.8%;
+  ascent-override: 106.7%;
+  descent-override: 33.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Serif Display Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 97.6%;
+  ascent-override: 106.5%;
+  descent-override: 34.8%;
+  line-gap-override: 0%;
+}
+
 :root {
-  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: "DM Sans", "DM Sans Fallback", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
   font-style: normal;
   background-color: #f8f9fc;
@@ -45,18 +114,36 @@
     @apply border-border;
   }
 
+  /* El texto de la web no se puede seleccionar (sí en campos de formulario) */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
   html {
-    /* Los anclajes no quedan tapados por la cabecera fija (en móvil solo tiene una fila) */
-    scroll-padding-top: 5rem;
     /* Desplazamiento suave en anclas y enlaces internos (se desactiva con "reducir movimiento") */
     scroll-behavior: smooth;
     /* Reserva siempre el hueco de la barra de scroll: el contenido no se mueve en horizontal
        al pasar de una página corta a una larga ni al bloquear el scroll con un panel abierto */
     scrollbar-gutter: stable;
   }
+  /*
+   * Los destinos de ancla (#faq, pasos del configurador...) no quedan tapados por la cabecera fija.
+   * Va en los destinos y NO como scroll-padding en <html>: con scroll-padding, el navegador
+   * "recoloca" el cursor del buscador de la cabecera (que está dentro de esa franja) y la
+   * página subía un poco con cada tecla.
+   */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
   @media (min-width: 768px) {
-    html {
-      scroll-padding-top: 8.5rem;
+    [id] {
+      scroll-margin-top: 8.5rem;
     }
   }
 
@@ -147,7 +234,7 @@
     @apply rounded-2xl border border-gray-200/80 bg-white shadow-card;
   }
   .card-interactive {
-    @apply card transition-[box-shadow,border-color] duration-200 ease-out hover:border-gray-300 hover:shadow-card-hover;
+    @apply card transition-[box-shadow,border-color] duration-300 ease-out hover:border-gray-300 hover:shadow-card-hover;
   }
 
   /* Tipografía */
@@ -176,7 +263,7 @@
   /* Botones */
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold
-      transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50;
+      transition-colors duration-300 disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
     @apply btn bg-gray-900 text-white hover:bg-gray-800 active:bg-black;
@@ -189,7 +276,7 @@
   }
   .btn-icon {
     @apply inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700
-      transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40;
+      transition-colors duration-300 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40;
   }
 
   /* Etiquetas */
@@ -199,6 +286,10 @@
   .badge-brand {
     @apply badge bg-brand text-gray-900;
   }
+  /* Descuentos y ahorro: siempre en verde (el lima es la marca, no el descuento) */
+  .badge-discount {
+    @apply badge bg-emerald-600 text-white;
+  }
   .badge-neutral {
     @apply badge bg-gray-100 text-gray-600;
   }
@@ -206,7 +297,7 @@
   /* Enlaces de texto */
   .link-arrow {
     @apply inline-flex items-center gap-1 text-sm font-semibold text-gray-900 underline decoration-brand-strong decoration-2 underline-offset-4
-      transition-colors duration-150 hover:decoration-gray-900;
+      transition-colors duration-300 hover:decoration-gray-900;
   }
 }
 

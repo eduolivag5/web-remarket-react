@@ -4,6 +4,7 @@ import { NavLink, Link, useNavigate, useSearchParams } from "react-router-dom";
 import SearchInput from "../catalog/SearchInput";
 import { useCart } from "../../lib/cart";
 import Toaster from "../ui/Toaster";
+import Logo from "../ui/Logo";
 
 const categories = [
   { id: "1", name: "Móviles", icon: Smartphone },
@@ -13,7 +14,7 @@ const categories = [
 
 const secondaryLinks = [
   { to: "/catalog?maxPrice=300&sort=price_asc", label: "Menos de 300 €" },
-  { to: "/catalog?status=4", label: "Estado Prémium" },
+  { to: "/catalog?status=4", label: "Estado Premium" },
   { to: "/end-fast-tech", label: "Sostenibilidad" },
 ];
 
@@ -30,7 +31,7 @@ const perks = [
 ];
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors duration-150 ${
+  `flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors duration-300 ${
     isActive ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
   }`;
 
@@ -63,7 +64,7 @@ export default function NavbarComponent() {
       <header className="sticky top-0 z-50 border-b border-gray-200/80 bg-white">
         <div className="page-container flex h-16 items-center gap-4 md:gap-8">
           <Link to="/" className="shrink-0" aria-label="ReMarket, ir al inicio">
-            <img src="/Logo.svg" className="h-6 md:h-7" alt="ReMarket" width={120} height={28} />
+            <Logo className="text-lg md:text-xl" markClassName="h-7 w-7 md:h-8 md:w-8" />
           </Link>
 
           <SearchInput
@@ -90,7 +91,7 @@ export default function NavbarComponent() {
             </Link>
             <Link
               to="/profile"
-              className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white py-2 pl-2 pr-4 text-sm font-semibold text-gray-700 transition-colors duration-150 hover:bg-gray-50 md:flex"
+              className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white py-2 pl-2 pr-4 text-sm font-semibold text-gray-700 transition-colors duration-300 hover:bg-gray-50 md:flex"
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100">
                 <User size={14} />
@@ -117,7 +118,7 @@ export default function NavbarComponent() {
             ))}
             <span className="mx-2 h-5 w-px shrink-0 bg-gray-200" aria-hidden="true" />
             {secondaryLinks.map(({ to, label }) => (
-              <Link key={label} to={to} className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-gray-500 transition-colors duration-150 hover:text-gray-900">
+              <Link key={label} to={to} className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-gray-500 transition-colors duration-300 hover:text-gray-900">
                 {label}
               </Link>
             ))}
@@ -137,7 +138,7 @@ export default function NavbarComponent() {
               to={path}
               end={end}
               className={({ isActive }) =>
-                `flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors duration-150 ${
+                `flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors duration-300 ${
                   isActive ? "text-gray-900" : "text-gray-400 active:text-gray-600"
                 }`
               }
@@ -145,7 +146,7 @@ export default function NavbarComponent() {
               {({ isActive }) => (
                 <>
                   <span
-                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150 ${
+                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-300 ${
                       isActive ? "bg-brand" : ""
                     }`}
                   >

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import HomeHero from "../components/home/HomeHero";
@@ -14,6 +13,7 @@ import LifestyleCards from "../components/home/LifestyleCards";
 import { FAQ } from "../components/FAQ";
 import { useQuery } from "@tanstack/react-query";
 import { productsQuery } from "../api/queries";
+import { usePageTitle } from "../lib/usePageTitle";
 
 const ecoStats = [
     { value: "-80%", label: "de emisiones de CO₂ frente a uno nuevo" },
@@ -25,9 +25,7 @@ export default function Home() {
     // Chollos: los más caros por debajo de 300 € (filtrado y ordenado en el servidor)
     const deals = useQuery(productsQuery({ maxPrice: 300, sort: "price_desc", limit: 12 }));
 
-    useEffect(() => {
-        document.title = "Productos reacondicionados y mejores para el planeta | ReMarket";
-    }, []);
+    usePageTitle();
 
     return (
         <div className="space-y-12 md:space-y-16">

@@ -1,17 +1,16 @@
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import SellConditions from "../components/SellConditions";
 import ProductBrowser from "../components/catalog/ProductBrowser";
 import SearchInput from "../components/catalog/SearchInput";
+import { usePageTitle } from "../lib/usePageTitle";
 
 export default function Catalog() {
     const [params, setParams] = useSearchParams();
     const search = params.get("search") ?? undefined;
 
-    useEffect(() => {
-        document.title = search ? `“${search}” | ReMarket` : "Catálogo reacondicionado | ReMarket";
-    }, [search]);
+    usePageTitle(search ? `“${search}”` : "Catálogo");
 
     const onSearch = useCallback((value: string | undefined) => {
         setParams(prev => {

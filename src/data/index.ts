@@ -23,17 +23,17 @@ export const sellConditions: sellConditionItem[] = [
 
 export const faqList: faqItem[] = [
   {
-    question: "Móviles baratos y buenos: ¿Hay ofertas con Back Market?",
-    answer: "Con Back Market tienes ofertas todos los días del año, por lo que comprarás un móvil barato, ya que comprando reacondicionado siempre te ahorras dinero, hasta un 70%."
+    question: "Móviles baratos y buenos: ¿Hay ofertas con ReMarket?",
+    answer: "Con ReMarket tienes ofertas todos los días del año, por lo que comprarás un móvil barato, ya que comprando reacondicionado siempre te ahorras dinero, hasta un 70%."
   },
   {
-    question: "¿Cuál es la diferencia entre un móvil de segunda mano, uno usado y los reacondicionados de Back Market?",
+    question: "¿Cuál es la diferencia entre un móvil de segunda mano, uno usado y los reacondicionados de ReMarket?",
     answer: "La diferencia entre un teléfono reacondicionado y uno de segunda mano es sencilla: generalmente, los "
       + "móviles de segunda mano no suelen someterse a una revisión antes de ser puestos a la venta. Esto puede "
       + "traducirse en un precio más bajo, pero la incertidumbre respecto al funcionamiento del producto puede llevar " 
       + "a costos adicionales inesperados. En caso de cualquier inconveniente técnico, tampoco cuentas con respaldo "
       + "alguno, lo que implica que podrías quedarte con un dispositivo que no funciona correctamente. "
-      + "Los móviles reacondicionados de Back Market son sometidos a pruebas exhaustivas y reparaciones necesarias, " 
+      + "Los móviles reacondicionados de ReMarket son sometidos a pruebas exhaustivas y reparaciones necesarias, " 
       + "asegurando que cumplan con estándares de calidad y funcionalidad."
   },
   {

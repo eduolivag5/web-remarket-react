@@ -22,6 +22,32 @@ const COLOR_HEX: Record<string, string> = {
     "púrpura": "#b8a7d6",
     "amarillo": "#f5e08a",
     "rojo": "#c8303a",
+    "rojo oscuro": "#7d1f2a",
+    "morado oscuro": "#594f63",
+    "violeta": "#a78bce",
+    "violeta oscuro": "#4b3b6b",
+    "medianoche": "#232a31",
+    "grafito": "#54524f",
+    "aluminio": "#c9cbcd",
+    "plata azul": "#c3ccd6",
+    "marrón": "#7a5a43",
+    "naranja": "#f08a3c",
+    "naranja cósmico": "#e8763b",
+    "coral": "#f28b74",
+    "cal": "#d9ea7a",
+    "teal": "#3d8f8c",
+    "verde azulado": "#4f8f8a",
+    "verde alpino": "#55685a",
+    "azul alpino": "#5d7d9a",
+    "azul marino": "#1f2f4d",
+    "azul pacifico": "#2f4f63",
+    "azul turquesa": "#3fb5c4",
+    "azul ultramar": "#4b5fd1",
+    "titanio azul": "#3f4a5a",
+    "titanio blanco": "#ecebe6",
+    "titanio negro": "#3a3a3c",
+    "titanio natural": "#bcb6aa",
+    "titanio color desierto": "#bfa48a",
 };
 
 export function colorHex(name: string) {
@@ -49,7 +75,7 @@ export const CONDITIONS = [
     { id: 1, name: "Correcto", hint: "Marcas de uso visibles" },
     { id: 2, name: "Muy bueno", hint: "Microarañazos leves" },
     { id: 3, name: "Excelente", hint: "Casi como nuevo" },
-    { id: 4, name: "Prémium", hint: "Impecable, batería nueva" },
+    { id: 4, name: "Premium", hint: "Impecable, batería nueva" },
 ];
 
 /* Categorías fijas de la tienda (coinciden con la API) */

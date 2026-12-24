@@ -40,7 +40,7 @@ export default function ProductTabs() {
                         role="tab"
                         aria-selected={i === active}
                         onClick={() => setActive(i)}
-                        className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-150 ${
+                        className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300 ${
                             i === active ? "bg-gray-900 text-white" : "bg-white text-gray-600 ring-1 ring-inset ring-gray-200 hover:text-gray-900"
                         }`}
                     >
@@ -49,7 +49,7 @@ export default function ProductTabs() {
                 ))}
             </div>
 
-            <div className={`transition-opacity duration-200 ${isFetching && isPlaceholderData ? "opacity-60" : ""}`}>
+            <div className={`transition-opacity duration-300 ${isFetching && isPlaceholderData ? "opacity-60" : ""}`}>
                 {!isPending && !isError && data?.length === 0 ? (
                     <div className="card px-6 py-12 text-center text-sm text-gray-500">
                         Pronto habrá productos en esta categoría. <Link to="/catalog" className="font-semibold text-gray-900 underline">Ver el catálogo</Link>

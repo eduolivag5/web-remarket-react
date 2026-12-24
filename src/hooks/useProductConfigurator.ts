@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BatteryOption, Product } from "../types";
 import { salesStatusQuery } from "../api/queries";
@@ -15,7 +16,18 @@ export function useProductConfigurator(item: Product) {
         );
     }, [item.prices, salesStatus]);
 
-    const [selectedStatus, setSelectedStatus] = useState<string>(sortedItemPrices[0]?.status || '');
+    // La condición vive en la URL (?estado=): se puede compartir y los precios de la cabecera la preseleccionan
+    const [params, setParams] = useSearchParams();
+    const statusParam = params.get("estado")?.toLowerCase();
+    const selectedStatus =
+        sortedItemPrices.find(p => p.status.toLowerCase() === statusParam)?.status ?? sortedItemPrices[0]?.status ?? '';
+    const setSelectedStatus = useCallback((status: string) => {
+        setParams(prev => {
+            const next = new URLSearchParams(prev);
+            next.set("estado", status);
+            return next;
+        }, { replace: true, preventScrollReset: true });
+    }, [setParams]);
     const [selectedBattery, setSelectedBattery] = useState<BatteryOption>(BatteryOptionsList[0]);
     const [selectedStorage, setSelectedStorage] = useState<number>(item.storages[0]);
     const [selectedColor, setSelectedColor] = useState<string>(item.colors[0]);

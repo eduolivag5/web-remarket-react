@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { categoryQuery } from '../api/queries';
@@ -8,6 +8,7 @@ import SellConditions from '../components/SellConditions';
 import ProductBrowser from '../components/catalog/ProductBrowser';
 import CategoryHero from '../components/catalog/CategoryHero';
 import BuyingGuide from '../components/BuyingGuide';
+import { usePageTitle } from "../lib/usePageTitle";
 
 export default function CategoryDetails() {
     const { id } = useParams();
@@ -15,9 +16,7 @@ export default function CategoryDetails() {
     // La categoría (título) y los productos/marcas salen en paralelo
     const { data: categoryInfo, isPending: cPending, isError: cError } = useQuery(categoryQuery(id));
 
-    useEffect(() => {
-        if (categoryInfo) document.title = `${categoryInfo.name} reacondicionados | ReMarket`;
-    }, [categoryInfo]);
+    usePageTitle(categoryInfo?.name);
 
     // Memo: el objeto debe ser estable para no recalcular los filtros en cada render
     const fixed = useMemo(() => ({ category: id }), [id]);

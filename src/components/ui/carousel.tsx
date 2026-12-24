@@ -57,9 +57,10 @@ const Carousel = React.forwardRef<
   ) => {
     const [carouselRef, api] = useEmblaCarousel(
       {
+        // De una en una: con 2 fijo, las miniaturas y el color elegido caían en la foto equivocada
+        slidesToScroll: 1,
         ...opts,
         axis: orientation === "horizontal" ? "x" : "y",
-        slidesToScroll: 2
       },
       plugins
     )
@@ -204,7 +205,7 @@ const CarouselPrevious = React.forwardRef<
       variant={variant}
       size={size}
       className={cn(
-        "h-8 w-8 inline-flex items-center rounded-full hover:bg-foreground hover:text-background transition-colors duration-200",
+        "h-8 w-8 inline-flex items-center rounded-full hover:bg-foreground hover:text-background transition-colors duration-300",
         className
       )}
       disabled={!canScrollPrev}
@@ -230,7 +231,7 @@ const CarouselNext = React.forwardRef<
       variant={variant}
       size={size}
       className={cn(
-        "h-8 w-8 rounded-full inline-flex items-center hover:bg-foreground hover:text-background transition-colors duration-200",
+        "h-8 w-8 rounded-full inline-flex items-center hover:bg-foreground hover:text-background transition-colors duration-300",
         className
       )}
       disabled={!canScrollNext}

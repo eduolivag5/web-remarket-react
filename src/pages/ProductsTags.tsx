@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { categoryQuery } from '../api/queries';
@@ -9,6 +9,7 @@ import ResponsiveBanner from '../components/ResponsiveBanner';
 import ProductBrowser from '../components/catalog/ProductBrowser';
 import CategoryHero from '../components/catalog/CategoryHero';
 import BuyingGuide from '../components/BuyingGuide';
+import { usePageTitle } from "../lib/usePageTitle";
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -20,9 +21,7 @@ export default function ProductsTags() {
 
     const label = tags ? capitalize(tags) : "Productos";
 
-    useEffect(() => {
-        document.title = `${label} reacondicionados | ReMarket`;
-    }, [label]);
+    usePageTitle(label);
 
     // Categoría y etiqueta fijas; el resto de filtros los elige el usuario
     const fixed = useMemo(() => ({ category: id, tags }), [id, tags]);

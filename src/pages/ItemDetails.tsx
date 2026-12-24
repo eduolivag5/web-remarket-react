@@ -11,10 +11,12 @@ import { MobileBuyBar, ProductReviews, ProductSpecs, SimilarProducts } from "../
 import { CATEGORIES } from "../lib/product";
 import { recordProductView } from "../lib/account";
 import { Crumb } from "../components/PageHeader";
+import { usePageTitle } from "../lib/usePageTitle";
 
 function ItemDetailsSkeleton() {
     return (
-        <div className="grid gap-8 md:grid-cols-12 md:gap-12" aria-busy="true" aria-label="Cargando producto">
+        // min-h: ocupa al menos una pantalla para que el pie de página no asome mientras cargan los datos
+        <div className="grid min-h-[100svh] content-start gap-8 md:grid-cols-12 md:gap-12" aria-busy="true" aria-label="Cargando producto">
             <div className="aspect-square animate-pulse rounded-2xl bg-gray-200/60 md:col-span-6 lg:col-span-5" />
             <div className="space-y-5 md:col-span-6 lg:col-span-7">
                 <div className="h-6 w-40 animate-pulse rounded-full bg-gray-200/70" />
@@ -36,9 +38,7 @@ export default function ItemDetails() {
     // Si venimos de una lista, el producto se pinta al instante con los datos cacheados
     const { data: item, isError } = useQuery(productDetailsQuery(id, queryClient));
 
-    useEffect(() => {
-        if (item) document.title = `${item.nameShort} reacondicionado | ReMarket`;
-    }, [item]);
+    usePageTitle(item?.nameShort);
 
     // Para "Vistos recientemente" en Mi cuenta: una vez por producto abierto
     useEffect(() => {

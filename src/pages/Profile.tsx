@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useEffect, useState } from "react";
+import { FormEvent, ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     ArrowRight, ChevronDown, ChevronRight, FileText, HelpCircle, Leaf, Lock, Package, PiggyBank,
@@ -12,6 +12,7 @@ import { useCart } from "../lib/cart";
 import { formatStorage } from "../lib/product";
 import { toast } from "../lib/toast";
 import { cn, formatPrice } from "../lib/utils";
+import { usePageTitle } from "../lib/usePageTitle";
 
 const dateFormat = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
 
@@ -31,9 +32,7 @@ export default function Profile() {
     const profile = useProfile();
     const orders = useOrders();
 
-    useEffect(() => {
-        document.title = "Mi cuenta | ReMarket";
-    }, []);
+    usePageTitle("Mi cuenta");
 
     const devices = orders.reduce((n, o) => n + o.lines.reduce((m, l) => m + l.quantity, 0), 0);
     const saved = orders.reduce((n, o) => n + o.savings, 0);
@@ -155,7 +154,7 @@ function OrderCard({ order }: { order: Order }) {
     return (
         <li>
             {/* <details> nativo: desplegable accesible y sin JavaScript */}
-            <details className="group rounded-2xl border border-gray-200 bg-white transition-colors duration-150 open:border-gray-300">
+            <details className="group rounded-2xl border border-gray-200 bg-white transition-colors duration-300 open:border-gray-300">
                 <summary className="flex cursor-pointer list-none items-center gap-4 p-4 [&::-webkit-details-marker]:hidden">
                     <div className="flex shrink-0 -space-x-3">
                         {thumbs.map(l => (
@@ -177,7 +176,7 @@ function OrderCard({ order }: { order: Order }) {
                         </p>
                     </div>
                     <span className="shrink-0 font-bold tabular-nums text-gray-900">{formatPrice(order.total)}</span>
-                    <ChevronDown size={18} className="shrink-0 text-gray-400 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
+                    <ChevronDown size={18} className="shrink-0 text-gray-400 transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
                 </summary>
 
                 <div className="space-y-3 border-t border-gray-100 p-4">
@@ -211,7 +210,7 @@ function RecentlyViewed() {
         <Panel
             title="Vistos recientemente"
             action={
-                <button type="button" onClick={clearRecentlyViewed} className="text-xs font-semibold text-gray-500 transition-colors duration-150 hover:text-gray-900">
+                <button type="button" onClick={clearRecentlyViewed} className="text-xs font-semibold text-gray-500 transition-colors duration-300 hover:text-gray-900">
                     Borrar historial
                 </button>
             }
@@ -220,7 +219,7 @@ function RecentlyViewed() {
                 {recent.map(p => (
                     <li key={p.id}>
                         <Link to={`/products/details/${p.id}`} className="group block space-y-2">
-                            <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gray-50 p-3 transition-colors duration-150 group-hover:bg-gray-100">
+                            <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gray-50 p-3 transition-colors duration-300 group-hover:bg-gray-100">
                                 {p.image
                                     ? <img src={p.image} alt="" width={160} height={160} loading="lazy" decoding="async" className="h-full w-full object-contain" />
                                     : <ShoppingBag size={24} className="text-gray-300" />}
@@ -295,7 +294,7 @@ function CartCard() {
                     {count > 0 ? <>{count} {count === 1 ? "producto" : "productos"} · <span className="tabular-nums">{formatPrice(subtotal)}</span></> : "Está vacía"}
                 </span>
             </span>
-            <ChevronRight size={18} className="shrink-0 text-gray-300 transition-colors duration-150 group-hover:text-gray-900" />
+            <ChevronRight size={18} className="shrink-0 text-gray-300 transition-colors duration-300 group-hover:text-gray-900" />
         </Link>
     );
 }
@@ -306,7 +305,7 @@ function HelpCard() {
             <ul className="-mx-2 divide-y divide-gray-100">
                 {helpLinks.map(({ icon: Icon, label, text, to }) => (
                     <li key={label}>
-                        <Link to={to} className="group flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150 hover:bg-gray-50">
+                        <Link to={to} className="group flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-300 hover:bg-gray-50">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700">
                                 <Icon size={17} />
                             </span>
@@ -314,7 +313,7 @@ function HelpCard() {
                                 <span className="block text-sm font-semibold text-gray-900">{label}</span>
                                 <span className="block truncate text-xs text-gray-500">{text}</span>
                             </span>
-                            <ChevronRight size={16} className="shrink-0 text-gray-300 transition-colors duration-150 group-hover:text-gray-900" />
+                            <ChevronRight size={16} className="shrink-0 text-gray-300 transition-colors duration-300 group-hover:text-gray-900" />
                         </Link>
                     </li>
                 ))}
@@ -347,7 +346,7 @@ function PrivacyCard() {
                 <button
                     type="button"
                     onClick={() => setConfirming(true)}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-red-600 transition-colors duration-150 hover:bg-red-50"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-red-600 transition-colors duration-300 hover:bg-red-50"
                 >
                     <Trash2 size={15} /> Borrar mis datos
                 </button>

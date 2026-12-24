@@ -25,8 +25,9 @@ const Cell = ({ value, highlight }: { value: string | boolean; highlight?: boole
 /* Cómo funciona (3 pasos) + comparativa reacondicionado vs nuevo */
 export default function HowItWorks() {
     return (
-        <section className="grid gap-4 lg:grid-cols-2">
-            <div className="card p-6 md:p-8">
+        <section className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+            {/* Pasos: contenido libre; la comparativa sí va en tarjeta (es una tabla) */}
+            <div>
                 <SectionHeader eyebrow="Así de fácil" title="Cómo funciona" />
                 <ol className="space-y-5">
                     {steps.map(({ icon: Icon, title, text }, i) => (
@@ -62,7 +63,7 @@ export default function HowItWorks() {
                     <tbody className="divide-y divide-gray-100">
                         {comparison.map((row) => (
                             <tr key={row.label}>
-                                <td className="py-3.5 text-gray-700">{row.label}</td>
+                                <td className="whitespace-nowrap py-3.5 pr-3 text-gray-700">{row.label}</td>
                                 <td className="py-3.5 text-center"><Cell value={row.refurb} highlight /></td>
                                 <td className="py-3.5 text-center"><Cell value={row.fresh} /></td>
                             </tr>

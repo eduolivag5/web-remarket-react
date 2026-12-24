@@ -17,7 +17,7 @@ interface CarruselType<T> {
 }
 
 const sideArrow =
-    "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-900 shadow-card-hover transition-[opacity,transform,background-color] duration-200 hover:bg-gray-50 active:scale-95 md:flex";
+    "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-900 shadow-card-hover transition-[opacity,transform,background-color] duration-300 hover:bg-gray-50 active:scale-95 md:flex";
 
 /*
  * Carrusel con scroll nativo del navegador:
@@ -91,7 +91,7 @@ export function Carrusel<T extends { id: string | number }>({
     };
 
     // Difuminado de los bordes con el color de fondo de la página (indica que hay más)
-    const fade = "pointer-events-none absolute inset-y-0 z-[5] w-10 transition-opacity duration-200 md:w-16";
+    const fade = "pointer-events-none absolute inset-y-0 z-[5] w-10 transition-opacity duration-300 md:w-16";
 
     return (
         <div className="w-full">
@@ -145,7 +145,7 @@ export function Carrusel<T extends { id: string | number }>({
             {/* Progreso dentro de la fila */}
             <div
                 aria-hidden="true"
-                className={cn("mx-auto mt-3 h-1 w-24 overflow-hidden rounded-full bg-gray-200 transition-opacity duration-200 md:w-32", edges.scrollable ? "opacity-100" : "opacity-0")}
+                className={cn("mx-auto mt-3 h-1 w-24 overflow-hidden rounded-full bg-gray-200 transition-opacity duration-300 md:w-32", edges.scrollable ? "opacity-100" : "opacity-0")}
             >
                 <div ref={thumbRef} className="h-full rounded-full bg-gray-900" />
             </div>

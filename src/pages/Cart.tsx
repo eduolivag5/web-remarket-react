@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "../lib/toast";
@@ -12,6 +12,7 @@ import { CartItem, clearCart, MAX_QUANTITY, removeFromCart, restoreCartItem, set
 import { colorHex, formatStorage } from "../lib/product";
 import { addOrder } from "../lib/account";
 import { formatPrice } from "../lib/utils";
+import { usePageTitle } from "../lib/usePageTitle";
 
 const perks = [
     { icon: Truck, title: "Envío gratis", text: "Entrega en 48-72 h" },
@@ -34,9 +35,7 @@ export default function Cart() {
     const inCart = new Set(items.map(i => i.productId));
     const suggested = suggestions.data?.filter(p => !inCart.has(p.id));
 
-    useEffect(() => {
-        document.title = count > 0 ? `Cesta (${count}) | ReMarket` : "Cesta | ReMarket";
-    }, [count]);
+    usePageTitle("Cesta");
 
     const checkout = () => {
         const number = `RM-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -164,7 +163,7 @@ function CartLine({ item }: { item: CartItem }) {
                     <button
                         type="button"
                         onClick={remove}
-                        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-500 transition-colors duration-150 hover:bg-gray-100 hover:text-gray-900"
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-500 transition-colors duration-300 hover:bg-gray-100 hover:text-gray-900"
                     >
                         <Trash2 size={16} />
                         <span className="hidden sm:inline">Eliminar</span>
@@ -177,7 +176,7 @@ function CartLine({ item }: { item: CartItem }) {
 }
 
 function QuantityStepper({ item }: { item: CartItem }) {
-    const button = "flex h-9 w-9 items-center justify-center text-gray-700 transition-colors duration-150 hover:bg-gray-100 disabled:pointer-events-none disabled:text-gray-300";
+    const button = "flex h-9 w-9 items-center justify-center text-gray-700 transition-colors duration-300 hover:bg-gray-100 disabled:pointer-events-none disabled:text-gray-300";
     return (
         <div className="inline-flex items-center overflow-hidden rounded-xl border border-gray-200 bg-white" role="group" aria-label={`Cantidad de ${item.name}`}>
             <button type="button" className={button} onClick={() => setQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} aria-label="Quitar una unidad">

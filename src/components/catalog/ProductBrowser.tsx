@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowDownAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { productsQuery } from "../../api/queries";
@@ -8,6 +8,7 @@ import { PRICE_RANGES, SORT_OPTIONS, useProductFilters } from "../../hooks/usePr
 import ProductsGrid from "../ProductsGrid";
 import Select, { SelectOption } from "../ui/Select";
 import FiltersPanel from "./FiltersPanel";
+import { useStickyFit } from "../../hooks/useStickyFit";
 
 const SORT_ICONS: Partial<Record<ProductSort, typeof Sparkles>> = {
     newest: Sparkles,
@@ -28,6 +29,9 @@ interface ProductBrowserProps {
 }
 
 export default function ProductBrowser({ fixed, showCategoryFilter = true }: ProductBrowserProps) {
+    // 128px = bajo la cabecera fija (top-32)
+    const asideRef = useRef<HTMLElement>(null);
+    useStickyFit(asideRef, 128);
     const api = useProductFilters(fixed);
     const { filters, update, activeCount, clear, listValues } = api;
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -67,8 +71,8 @@ export default function ProductBrowser({ fixed, showCategoryFilter = true }: Pro
 
     return (
         <div className="grid items-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-            {/* Filtros: barra lateral en escritorio */}
-            <aside className="card sticky top-32 hidden max-h-[calc(100vh-9rem)] overflow-y-auto p-5 lg:block" aria-label="Filtros">
+            {/* Filtros: barra lateral fija en escritorio, siempre entera y sin scroll interno (ver useStickyFit) */}
+            <aside ref={asideRef} className="card sticky top-32 hidden p-5 lg:block" aria-label="Filtros">
                 <div className="mb-5 flex items-center justify-between">
                     <h2 className="font-semibold text-gray-900">Filtros</h2>
                     {activeCount > 0 && (
@@ -131,7 +135,7 @@ export default function ProductBrowser({ fixed, showCategoryFilter = true }: Pro
                     </div>
                 )}
 
-                <div className={`transition-opacity duration-200 ${isFetching && isPlaceholderData ? "opacity-60" : "opacity-100"}`}>
+                <div className={`transition-opacity duration-300 ${isFetching && isPlaceholderData ? "opacity-60" : "opacity-100"}`}>
                     <ProductsGrid
                         productsList={data}
                         isLoading={isPending || (isError && !data)}

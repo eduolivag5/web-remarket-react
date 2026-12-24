@@ -45,7 +45,7 @@ function ProductItem({ item }: ItemProps) {
 
                 <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
                     {discount > 0 ? (
-                        <span className="badge bg-brand text-gray-900">-{discount}%</span>
+                        <span className="badge-discount">-{discount}%</span>
                     ) : <span />}
                     <span className="badge bg-white/95 text-gray-700 shadow-card">
                         {item.prices.length} {item.prices.length === 1 ? "estado" : "estados"}

@@ -44,7 +44,7 @@ export function ProductChip({ review }: { review: Review }) {
     return (
         <Link
             to={`/products/details/${review.productId}`}
-            className="group/chip flex items-center gap-3 rounded-xl bg-gray-50 p-2 pr-3 transition-colors duration-150 hover:bg-gray-100"
+            className="group/chip flex items-center gap-3 rounded-xl bg-gray-50 p-2 pr-3 transition-colors duration-300 hover:bg-gray-100"
         >
             <img
                 src={reviewImage(review.image, 160)}
@@ -57,7 +57,7 @@ export function ProductChip({ review }: { review: Review }) {
                 <span className="block text-[11px] text-gray-500">Producto comprado</span>
                 <span className="block truncate text-sm font-semibold text-gray-900">{review.productNameShort}</span>
             </span>
-            <ChevronRight size={16} className="shrink-0 text-gray-400 transition-transform duration-150 group-hover/chip:translate-x-0.5" />
+            <ChevronRight size={16} className="shrink-0 text-gray-400 transition-transform duration-300 group-hover/chip:translate-x-0.5" />
         </Link>
     );
 }

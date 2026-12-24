@@ -80,39 +80,68 @@ export default function ProductsGrid({ productsList, isLoading, showCount = true
             )}
 
             {!isLoading && totalPages > 1 && (
-                <nav className="mt-10 flex items-center justify-center gap-1" aria-label="Paginación">
-                    <button
-                        className="btn-icon"
-                        onClick={() => goToPage(currentPage - 1)}
-                        disabled={currentPage === 1}
-                        aria-label="Página anterior"
-                    >
-                        <ChevronLeft size={18} />
-                    </button>
-                    {getPageItems(currentPage, totalPages).map((p, i) =>
-                        p === "…" ? (
-                            <span key={`gap-${i}`} className="w-8 text-center text-sm text-gray-400">…</span>
-                        ) : (
-                            <button
-                                key={p}
-                                onClick={() => goToPage(p)}
-                                aria-current={p === currentPage ? "page" : undefined}
-                                className={`h-10 min-w-10 rounded-full px-3 text-sm font-semibold tabular-nums transition-colors duration-150 ${
-                                    p === currentPage ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"
-                                }`}
-                            >
-                                {p}
-                            </button>
-                        )
-                    )}
-                    <button
-                        className="btn-icon"
-                        onClick={() => goToPage(currentPage + 1)}
-                        disabled={currentPage === totalPages}
-                        aria-label="Página siguiente"
-                    >
-                        <ChevronRight size={18} />
-                    </button>
+                <nav className="mt-12 flex flex-col items-center gap-4" aria-label="Paginación">
+                    {/* Cuánto se ha visto del listado */}
+                    <div className="flex w-full max-w-xs flex-col items-center gap-2">
+                        <p className="text-sm text-gray-500">
+                            Has visto <span className="font-semibold tabular-nums text-gray-900">{Math.min(currentPage * PRODUCTS_PER_PAGE, list.length)}</span> de{" "}
+                            <span className="font-semibold tabular-nums text-gray-900">{list.length}</span> productos
+                        </p>
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+                            <div
+                                className="h-full rounded-full bg-gray-900 transition-[width] duration-500 ease-out"
+                                style={{ width: `${(Math.min(currentPage * PRODUCTS_PER_PAGE, list.length) / list.length) * 100}%` }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Cápsula con anterior · páginas · siguiente */}
+                    <div className="flex items-center gap-0.5 rounded-full bg-white p-1 shadow-card ring-1 ring-gray-200/70 sm:gap-1 sm:p-1.5">
+                        <button
+                            className="flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-gray-700 sm:h-10 sm:px-3 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:pointer-events-none disabled:opacity-35 sm:pr-4"
+                            onClick={() => goToPage(currentPage - 1)}
+                            disabled={currentPage === 1}
+                            aria-label="Página anterior"
+                        >
+                            <ChevronLeft size={18} /> <span className="hidden sm:inline">Anterior</span>
+                        </button>
+
+                        <span className="mx-0.5 h-6 w-px bg-gray-200 sm:mx-1" aria-hidden="true" />
+
+                        {getPageItems(currentPage, totalPages).map((p, i, all) =>
+                            p === "…" ? (
+                                <span key={`gap-${i}`} className="w-6 text-center text-sm text-gray-400" aria-hidden="true">…</span>
+                            ) : (
+                                <button
+                                    key={p}
+                                    onClick={() => goToPage(p)}
+                                    aria-label={`Página ${p}`}
+                                    aria-current={p === currentPage ? "page" : undefined}
+                                    className={`h-9 min-w-9 rounded-full px-2 text-sm tabular-nums transition-colors sm:h-10 sm:min-w-10 ${
+                                        // Con muchas páginas, en móvil se ocultan las vecinas de la actual: 1 … 5 … 10
+                                        all.length > 5 && p !== currentPage && p !== 1 && p !== totalPages ? "hidden sm:block" : ""
+                                    } ${
+                                        p === currentPage
+                                            ? "bg-brand font-bold text-gray-900"
+                                            : "font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                                    }`}
+                                >
+                                    {p}
+                                </button>
+                            )
+                        )}
+
+                        <span className="mx-0.5 h-6 w-px bg-gray-200 sm:mx-1" aria-hidden="true" />
+
+                        <button
+                            className="flex h-9 items-center gap-1.5 rounded-full bg-gray-900 px-2.5 text-sm font-semibold text-white sm:h-10 sm:px-3 transition-colors hover:bg-gray-700 disabled:pointer-events-none disabled:bg-gray-100 disabled:text-gray-400 sm:pl-4"
+                            onClick={() => goToPage(currentPage + 1)}
+                            disabled={currentPage === totalPages}
+                            aria-label="Página siguiente"
+                        >
+                            <span className="hidden sm:inline">Siguiente</span> <ChevronRight size={18} />
+                        </button>
+                    </div>
                 </nav>
             )}
         </section>

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import NavbarComponent from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import PageFallback from "./components/layout/PageFallback";
@@ -19,11 +19,15 @@ const LegalMentions = lazy(() => import("./pages/LegalMentions"));
 
 export default function App() {
     const location = useLocation();
+    const navigationType = useNavigationType();
 
     // Al cambiar de página se vuelve arriba; con #ancla (p. ej. /profile#pedidos) se baja a esa sección.
     // Las páginas se cargan bajo demanda, así que se espera (máx. ~2 s) a que exista el elemento.
     useEffect(() => {
         const id = decodeURIComponent(location.hash.slice(1));
+        // Recarga o atrás/adelante ("POP"): el navegador ya devuelve al usuario a donde estaba.
+        // Antes aquí se forzaba scrollTo(0) y, al recargar a mitad de página, saltaba arriba del todo.
+        if (navigationType === "POP" && !id) return;
         if (!id) {
             window.scrollTo({ top: 0, behavior: "instant" });
             return;
@@ -37,6 +41,8 @@ export default function App() {
         };
         tryScroll();
         return () => cancelAnimationFrame(frame);
+        // navigationType no se incluye a propósito: solo cuenta en el momento de cambiar de ruta
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [location.pathname, location.hash]);
 
     return (

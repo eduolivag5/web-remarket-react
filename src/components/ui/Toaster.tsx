@@ -42,8 +42,8 @@ function ToastCard({ toast }: { toast: ToastItem }) {
             className={cn(
                 "pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 pr-2 shadow-card-hover",
                 leaving
-                    ? "animate-out fade-out-0 zoom-out-95 duration-150 fill-mode-forwards"
-                    : "animate-in fade-in-0 slide-in-from-top-2 duration-200 md:slide-in-from-top-0 md:slide-in-from-bottom-2",
+                    ? "animate-out fade-out-0 zoom-out-95 duration-300 fill-mode-forwards"
+                    : "animate-in fade-in-0 slide-in-from-top-2 duration-300 md:slide-in-from-top-0 md:slide-in-from-bottom-2",
             )}
         >
             {toast.image ? (
@@ -78,7 +78,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
                 type="button"
                 onClick={close}
                 aria-label="Cerrar aviso"
-                className="flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-lg text-gray-400 transition-colors duration-150 hover:bg-gray-100 hover:text-gray-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-lg text-gray-400 transition-colors duration-300 hover:bg-gray-100 hover:text-gray-700"
             >
                 <X size={16} />
             </button>

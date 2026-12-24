@@ -1,19 +1,6 @@
 import { Link } from "react-router-dom";
-import { Twitter, Facebook, Linkedin, Instagram } from "lucide-react";
 import React from "react";
-
-interface SocialNetwork {
-    icon: React.ElementType;
-    label: string;
-    link: string;
-}
-
-const socialNetworkList: SocialNetwork[] = [
-    { icon: Twitter, label: "Twitter", link: "https://www.twitter.com/back_market_es" },
-    { icon: Facebook, label: "Facebook", link: "https://www.facebook.com/Back-Market-Espa%C3%B1a-196051144097157" },
-    { icon: Instagram, label: "Instagram", link: "https://www.instagram.com/backmarket_es" },
-    { icon: Linkedin, label: "LinkedIn", link: "https://es.linkedin.com/company/back-market" },
-];
+import Logo from "../ui/Logo";
 
 const servicesList = ["Garantía comercial", "Seguros", "Renove", "Descuento estudiantes", "Pago 100% seguro"];
 const paymentsMethodsList = ["visa", "mastercard", "amex", "oney", "paypal", "apple_pay", "google_pay"];
@@ -28,7 +15,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
     );
 }
 
-const linkClass = "w-fit transition-colors duration-150 hover:text-gray-900";
+const linkClass = "w-fit transition-colors duration-300 hover:text-gray-900";
 
 export default function Footer() {
     return (
@@ -37,28 +24,8 @@ export default function Footer() {
                 <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
                     <FooterColumn title="Sobre ReMarket">
                         <Link to="/end-fast-tech" className={linkClass}>¿Quiénes somos?</Link>
-                        <a
-                            href="https://es.trustpilot.com/review/www.backmarket.es"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={linkClass}
-                        >
-                            Trustpilot
-                        </a>
-                        <div className="flex gap-2 pt-1">
-                            {socialNetworkList.map((net) => (
-                                <a
-                                    key={net.link}
-                                    href={net.link}
-                                    aria-label={net.label}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors duration-150 hover:bg-gray-900 hover:text-white"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <net.icon size={15} />
-                                </a>
-                            ))}
-                        </div>
+                        <Link to="/#faq" className={linkClass}>Preguntas frecuentes</Link>
+                        <Link to="/profile" className={linkClass}>Mi cuenta</Link>
                     </FooterColumn>
 
                     <FooterColumn title="Servicios">
@@ -89,23 +56,10 @@ export default function Footer() {
                 </div>
 
                 <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-gray-100 pt-8 text-sm text-gray-500 md:flex-row">
-                    <span>© {new Date().getFullYear()} ReMarket</span>
-                    <div className="flex items-center gap-2">
-                        <a
-                            href="https://app.backmarket.com/Mlqg/h4q0hjmn?&af_ad=es&af_adset=footer"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <img src="/google-play.svg" alt="Disponible en Google Play" className="h-10" loading="lazy" decoding="async" />
-                        </a>
-                        <a
-                            href="https://app.backmarket.com/Mlqg/3yvv1eit?&af_ad=es&af_adset=footer"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <img src="/apple-store.svg" alt="Descargar en App Store" className="h-10" loading="lazy" decoding="async" />
-                        </a>
-                    </div>
+                    <Link to="/" aria-label="ReMarket, ir al inicio">
+                        <Logo className="text-lg" markClassName="h-7 w-7" />
+                    </Link>
+                    <span className="text-center">© {new Date().getFullYear()} ReMarket · Tecnología reacondicionada con garantía</span>
                 </div>
             </div>
         </footer>

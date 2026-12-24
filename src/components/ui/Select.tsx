@@ -117,7 +117,7 @@ export default function Select<T extends string>({
                 onClick={() => (open ? close() : openList())}
                 onKeyDown={onButtonKeyDown}
                 className={cn(
-                    "flex h-11 w-full items-center gap-2 rounded-xl border bg-white pl-3.5 pr-3 text-left text-sm transition-[border-color,box-shadow] duration-150",
+                    "flex h-11 w-full items-center gap-2 rounded-xl border bg-white pl-3.5 pr-3 text-left text-sm transition-[border-color,box-shadow] duration-300",
                     open
                         ? "border-gray-900 shadow-[0_0_0_1px_theme(colors.gray.900)]"
                         : "border-gray-200 hover:border-gray-400",
@@ -131,7 +131,7 @@ export default function Select<T extends string>({
                 <ChevronDown
                     size={16}
                     aria-hidden="true"
-                    className={cn("shrink-0 text-gray-500 transition-transform duration-150", open && "rotate-180")}
+                    className={cn("shrink-0 text-gray-500 transition-transform duration-300", open && "rotate-180")}
                 />
             </button>
 

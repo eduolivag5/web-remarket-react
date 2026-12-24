@@ -8,12 +8,12 @@ export default function BuyingGuide({ categoryName }: { categoryName?: string })
     const what = categoryName?.toLowerCase() ?? "dispositivos";
 
     return (
-        <section className="card p-6 md:p-10">
+        <section>
             <SectionHeader eyebrow="Guía de compra" title="¿Qué estado elijo?" />
 
-            <ol className="space-y-3">
+            <ol className="divide-y divide-gray-200/80 border-y border-gray-200/80">
                 {CONDITIONS.map((c, i) => (
-                    <li key={c.id} className="flex items-start gap-4 rounded-2xl bg-gray-50 p-4">
+                    <li key={c.id} className="flex items-start gap-4 py-4">
                         <span className="mt-0.5 flex gap-0.5" aria-hidden="true">
                             {CONDITIONS.map((_, j) => (
                                 <span key={j} className={`h-4 w-1.5 rounded-full ${j <= i ? conditionColors[i] : "bg-gray-200"}`} />
@@ -33,7 +33,7 @@ export default function BuyingGuide({ categoryName }: { categoryName?: string })
                     nunca al funcionamiento. Si vas a usar funda, "Correcto" o "Muy bueno" te dan el mejor precio.
                 </p>
                 <p>
-                    ¿Buscas un regalo o quieres que parezca nuevo? Elige "Excelente" o "Prémium".
+                    ¿Buscas un regalo o quieres que parezca nuevo? Elige "Excelente" o "Premium".
                 </p>
             </div>
         </section>

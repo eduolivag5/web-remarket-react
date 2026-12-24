@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { ctfImage } from "../../lib/images";
 
-// Fotos de backmarket.es (608x406); el texto va en HTML, no dentro de la imagen
+// Fotos servidas desde Contentful (608x406); el texto va en HTML, no dentro de la imagen
 const cards = [
     {
         title: "Revisado por expertos",

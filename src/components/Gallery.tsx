@@ -71,7 +71,7 @@ export function Gallery({ image_urls, priority = false }: GalleryProps) {
                             onClick={() => api?.scrollTo(index)}
                             aria-label={`Ver imagen ${index + 1}`}
                             aria-current={selected === index}
-                            className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gray-50 ring-2 ring-inset transition-shadow duration-150 ${
+                            className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gray-50 ring-2 ring-inset transition-shadow duration-300 ${
                                 selected === index ? "ring-gray-900" : "ring-transparent hover:ring-gray-300"
                             }`}
                         >
