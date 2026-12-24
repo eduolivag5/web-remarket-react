@@ -9,7 +9,8 @@ export interface Crumb {
 
 interface PageHeaderProps {
     crumbs: Crumb[];
-    title?: string;
+    /* Admite formato (p. ej. una palabra resaltada) */
+    title?: ReactNode;
     /* Muestra un placeholder del mismo tamaño que el título mientras carga */
     isLoading?: boolean;
     description?: ReactNode;

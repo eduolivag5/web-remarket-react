@@ -123,11 +123,46 @@ export function addFavorite(entry: FavoriteProduct, index = 0) {
 
 export const clearFavorites = favoritesStore.reset;
 
+/* Tasaciones de "Vende tu móvil": ofertas guardadas, válidas 7 días */
+const ValuationSchema = z.object({
+    id: z.string(),
+    productId: z.string(),
+    name: z.string(),
+    image: z.string().optional(),
+    storage: z.number(),
+    /* Resumen legible del estado declarado ("Pantalla: arañazos leves"…) */
+    condition: z.array(z.string()),
+    offer: z.number(),
+    createdAt: z.number(),
+    expiresAt: z.number(),
+});
+export type Valuation = z.infer<typeof ValuationSchema>;
+export const VALUATION_DAYS = 7;
+
+const valuationsStore = createLocalStore<Valuation[]>("remarket:valuations:v1", z.array(ValuationSchema), []);
+export const useValuations = valuationsStore.useStore;
+export const saveValuation = (v: Valuation) => valuationsStore.set(prev => [v, ...prev].slice(0, 20));
+export const removeValuation = (id: string) => valuationsStore.set(prev => prev.filter(v => v.id !== id));
+
+/* Búsquedas recientes del buscador de la cabecera */
+const MAX_SEARCHES = 6;
+const searchesStore = createLocalStore<string[]>("remarket:searches:v1", z.array(z.string()), []);
+export const useRecentSearches = searchesStore.useStore;
+export function recordSearch(term: string) {
+    const t = term.trim();
+    if (!t) return;
+    searchesStore.set(prev => [t, ...prev.filter(s => s.toLowerCase() !== t.toLowerCase())].slice(0, MAX_SEARCHES));
+}
+export const removeRecentSearch = (term: string) => searchesStore.set(prev => prev.filter(s => s !== term));
+export const clearRecentSearches = searchesStore.reset;
+
 /* Borra todo lo guardado en este navegador */
 export function clearAccountData() {
     profileStore.reset();
     ordersStore.reset();
     recentStore.reset();
     favoritesStore.reset();
+    valuationsStore.reset();
+    searchesStore.reset();
     clearCart();
 }

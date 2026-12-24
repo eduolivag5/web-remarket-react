@@ -13,6 +13,7 @@ import { recordProductView } from "../lib/account";
 import { Crumb } from "../components/PageHeader";
 import { usePageTitle } from "../lib/usePageTitle";
 import NotFound from "./NotFound";
+import { isApiUnavailable } from "../api";
 
 function ItemDetailsSkeleton() {
     return (
@@ -37,9 +38,17 @@ export default function ItemDetails() {
     const queryClient = useQueryClient();
 
     // Si venimos de una lista, el producto se pinta al instante con los datos cacheados
-    const { data: item, isError } = useQuery(productDetailsQuery(id, queryClient));
+    const { data: item, error } = useQuery(productDetailsQuery(id, queryClient));
+    // Solo es un 404 si la API respondió que no existe; si está caída, se muestra el aviso general y se reintenta
+    const notFound = !!error && !isApiUnavailable(error) && !item;
 
-    usePageTitle(item?.nameShort ?? (isError ? "Página no encontrada" : undefined));
+    const minPrice = item?.prices.length ? Math.min(...item.prices.map(p => p.price)) : undefined;
+    usePageTitle(
+        item?.nameShort ?? (notFound ? "Página no encontrada" : undefined),
+        item && minPrice !== undefined
+            ? `${item.nameShort} reacondicionado desde ${minPrice} €, con 24 meses de garantía, 30 días de prueba y envío gratis.`
+            : undefined,
+    );
 
     // Para "Vistos recientemente" en Mi cuenta: una vez por producto abierto
     useEffect(() => {
@@ -47,7 +56,7 @@ export default function ItemDetails() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [item?.id]);
 
-    if (isError && !item) {
+    if (notFound) {
         return (
             <NotFound
                 title="No hemos encontrado este producto"

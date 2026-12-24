@@ -1,4 +1,5 @@
-import { ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { faqList } from "../data";
 import SectionHeader from "./SectionHeader";
 
@@ -6,7 +7,15 @@ import SectionHeader from "./SectionHeader";
 export function FAQ() {
     return (
         <section id="faq">
-            <SectionHeader eyebrow="Ayuda" title="Preguntas frecuentes" />
+            <SectionHeader
+                eyebrow="Ayuda"
+                title="Preguntas frecuentes"
+                action={
+                    <Link to="/ayuda" className="inline-flex items-center gap-1 text-sm font-semibold text-gray-900 transition-colors duration-300 hover:text-gray-600">
+                        Ver todas <ArrowRight size={15} />
+                    </Link>
+                }
+            />
             <div className="divide-y divide-gray-200/80 border-y border-gray-200/80">
                 {faqList.map((q) => (
                     <details key={q.question} className="group py-1">

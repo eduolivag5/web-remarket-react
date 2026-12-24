@@ -29,7 +29,7 @@ export default function Footer() {
     return (
         <footer className="border-t border-gray-200/80 bg-white pb-24 pt-14 md:pb-10">
             <div className="page-container">
-                <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
                     <FooterColumn title="Comprar">
                         <Link to="/catalog" className={linkClass}>Todo el catálogo</Link>
                         {CATEGORIES.map(({ id, name }) => (
@@ -43,14 +43,23 @@ export default function Footer() {
                         ))}
                     </FooterColumn>
 
+                    <FooterColumn title="Ayuda">
+                        <Link to="/ayuda" className={linkClass}>Centro de ayuda</Link>
+                        <Link to="/garantia" className={linkClass}>Garantía y devoluciones</Link>
+                        <Link to="/garantia#envios" className={linkClass}>Envíos</Link>
+                        <Link to="/ayuda#contacto" className={linkClass}>Contacto</Link>
+                    </FooterColumn>
+
                     <FooterColumn title="Sobre ReMarket">
                         <Link to="/end-fast-tech" className={linkClass}>¿Quiénes somos?</Link>
-                        <Link to="/#faq" className={linkClass}>Preguntas frecuentes</Link>
+                        <Link to="/vender" className={linkClass}>Vende tu móvil</Link>
                     </FooterColumn>
 
                     <FooterColumn title="Condiciones legales">
                         <Link to="/terms-of-use" className={linkClass}>Condiciones generales de uso</Link>
                         <Link to="/legal-mentions" className={linkClass}>Aviso legal</Link>
+                        <Link to="/privacidad" className={linkClass}>Privacidad</Link>
+                        <Link to="/cookies" className={linkClass}>Cookies</Link>
                     </FooterColumn>
                 </div>
 

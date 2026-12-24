@@ -1,13 +1,13 @@
 import { FormEvent, ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-    ArrowRight, ChevronDown, ChevronRight, FileText, Heart, HelpCircle, Leaf, Lock, Package, PiggyBank,
+    ArrowRight, BadgeEuro, ChevronDown, ChevronRight, FileText, Heart, HelpCircle, Leaf, Lock, Mail, Package, PiggyBank,
     Recycle, Scale, ShieldCheck, ShoppingBag, Trash2, User, X,
 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import {
     addFavorite, clearAccountData, clearRecentlyViewed, FavoriteProduct, Order, ProfileData, removeFavorite, saveProfile,
-    useFavorites, useOrders, useProfile, useRecentlyViewed,
+    removeValuation, useFavorites, useOrders, useProfile, useRecentlyViewed, useValuations, Valuation,
 } from "../lib/account";
 import { useCart } from "../lib/cart";
 import { formatStorage } from "../lib/product";
@@ -18,11 +18,14 @@ import { usePageTitle } from "../lib/usePageTitle";
 const dateFormat = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
 
 const helpLinks = [
-    { icon: ShieldCheck, label: "Garantía y devoluciones", text: "24 meses de garantía y 30 días de prueba", to: "/terms-of-use" },
-    { icon: HelpCircle, label: "Preguntas frecuentes", text: "Envíos, estados, batería…", to: "/#faq" },
+    { icon: ShieldCheck, label: "Garantía y devoluciones", text: "24 meses de garantía y 30 días de prueba", to: "/garantia" },
+    { icon: HelpCircle, label: "Centro de ayuda", text: "Envíos, estados, batería…", to: "/ayuda" },
+    { icon: Mail, label: "Contacto", text: "Te respondemos en 24 h", to: "/ayuda#contacto" },
+    { icon: BadgeEuro, label: "Vende tu móvil", text: "Tasación al momento", to: "/vender" },
     { icon: Leaf, label: "Sostenibilidad", text: "Por qué reacondicionado", to: "/end-fast-tech" },
     { icon: FileText, label: "Términos de uso", text: "Condiciones de la plataforma", to: "/terms-of-use" },
     { icon: Scale, label: "Aviso legal", text: "Información legal", to: "/legal-mentions" },
+    { icon: Lock, label: "Privacidad y cookies", text: "Qué guardamos y cómo borrarlo", to: "/privacidad" },
 ];
 
 function initials(name: string) {
@@ -86,6 +89,7 @@ export default function Profile() {
                 <div className="min-w-0 space-y-6">
                     <OrdersSection orders={orders} />
                     <FavoritesSection />
+                    <ValuationsSection />
                     <RecentlyViewed />
                 </div>
 
@@ -266,6 +270,55 @@ function FavoritesSection() {
     );
 }
 
+function ValuationsSection() {
+    const valuations = useValuations();
+    if (valuations.length === 0) return null;
+
+    return (
+        <Panel
+            id="tasaciones"
+            title="Mis tasaciones"
+            action={<Link to="/vender" className="text-xs font-semibold text-gray-500 transition-colors duration-300 hover:text-gray-900">Nueva tasación</Link>}
+        >
+            <ul className="space-y-3">
+                {valuations.map(v => <ValuationCard key={v.id} valuation={v} />)}
+            </ul>
+        </Panel>
+    );
+}
+
+function ValuationCard({ valuation: v }: { valuation: Valuation }) {
+    // Se calcula al pintar: la caducidad depende de la hora actual
+    const daysLeft = Math.ceil((v.expiresAt - Date.now()) / 86_400_000);
+    const expired = daysLeft <= 0;
+
+    return (
+        <li className="flex items-center gap-4 rounded-2xl border border-gray-200 p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-50 p-1">
+                {v.image ? <img src={v.image} alt="" width={48} height={48} loading="lazy" className="h-full w-full object-contain mix-blend-multiply" /> : <BadgeEuro size={18} className="text-gray-300" />}
+            </span>
+            <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-gray-900">{v.name} · {formatStorage(v.storage)}</p>
+                <p className="truncate text-xs text-gray-500">{v.condition.slice(1).join(" · ")}</p>
+                <p className={cn("mt-1 text-xs font-medium", expired ? "text-red-600" : "text-emerald-700")}>
+                    {expired ? "Oferta caducada" : `Válida ${daysLeft === 1 ? "1 día más" : `${daysLeft} días más`}`}
+                </p>
+            </div>
+            <span className={cn("shrink-0 text-right font-bold tabular-nums", expired ? "text-gray-400 line-through" : "text-gray-900")}>
+                {v.offer > 0 ? formatPrice(v.offer) : "Reciclaje"}
+            </span>
+            <button
+                type="button"
+                onClick={() => removeValuation(v.id)}
+                aria-label={`Eliminar la tasación de ${v.name}`}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors duration-300 hover:bg-gray-100 hover:text-gray-900"
+            >
+                <X size={15} />
+            </button>
+        </li>
+    );
+}
+
 function RecentlyViewed() {
     const recent = useRecentlyViewed();
     if (recent.length === 0) return null;
@@ -392,14 +445,14 @@ function PrivacyCard() {
     const erase = () => {
         clearAccountData();
         setConfirming(false);
-        toast({ title: "Datos borrados", description: "Se han eliminado tus datos, pedidos, favoritos, historial y cesta de este navegador." });
+        toast({ title: "Datos borrados", description: "Se han eliminado tus datos, pedidos, favoritos, tasaciones, historial y cesta de este navegador." });
     };
 
     return (
         <section className="rounded-2xl border border-dashed border-gray-300 p-5">
             <p className="flex items-start gap-2.5 text-sm text-gray-600">
                 <Lock size={16} className="mt-0.5 shrink-0 text-gray-400" />
-                <span>Tus datos, pedidos, favoritos e historial se guardan <b className="font-semibold text-gray-900">solo en este navegador</b>. No se envían a ningún servidor.</span>
+                <span>Tus datos, pedidos, favoritos, tasaciones e historial se guardan <b className="font-semibold text-gray-900">solo en este navegador</b>. No se envían a ningún servidor.</span>
             </p>
             {confirming ? (
                 <div className="mt-4 flex gap-2">

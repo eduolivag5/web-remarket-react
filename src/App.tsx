@@ -3,6 +3,8 @@ import { Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import NavbarComponent from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import PageFallback from "./components/layout/PageFallback";
+import ErrorBoundary from "./components/layout/ErrorBoundary";
+import ApiStatusBanner from "./components/layout/ApiStatusBanner";
 import Home from "./pages/Home";
 
 // La Home se carga directamente (es la página de entrada); el resto bajo demanda,
@@ -17,6 +19,11 @@ const Cart = lazy(() => import("./pages/Cart"));
 const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
 const LegalMentions = lazy(() => import("./pages/LegalMentions"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Warranty = lazy(() => import("./pages/Warranty"));
+const Help = lazy(() => import("./pages/Help"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Cookies = lazy(() => import("./pages/Cookies"));
+const Sell = lazy(() => import("./pages/Sell"));
 
 export default function App() {
     const location = useLocation();
@@ -50,22 +57,31 @@ export default function App() {
         <div className="flex min-h-screen flex-col bg-[#f8f9fc]">
             <NavbarComponent />
             <main className="page-container flex-1 overflow-x-clip pb-32 pt-6 md:pb-20 md:pt-10">
-                <Suspense fallback={<PageFallback />}>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/catalog" element={<Catalog />} />
-                        <Route path="/profile" element={<Profile />} />
-                        <Route path="/cart" element={<Cart />} />
-                        <Route path="/terms-of-use" element={<TermsOfUse />} />
-                        <Route path="/legal-mentions" element={<LegalMentions />} />
-                        <Route path="/products/details/:id" element={<ItemDetails />} />
-                        <Route path="/products/:tags" element={<ProductsTags />} />
-                        <Route path="/category/:id" element={<CategoryDetails />} />
-                        <Route path="/category/:id/:tags" element={<ProductsTags />} />
-                        <Route path="/end-fast-tech" element={<EndFastTech />} />
-                        <Route path="*" element={<NotFound />} />
-                    </Routes>
-                </Suspense>
+                <ApiStatusBanner />
+                {/* Un fallo al pintar (o al cargar una página tras un despliegue) no deja la web en blanco */}
+                <ErrorBoundary resetKey={location.pathname}>
+                    <Suspense fallback={<PageFallback />}>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/catalog" element={<Catalog />} />
+                            <Route path="/profile" element={<Profile />} />
+                            <Route path="/cart" element={<Cart />} />
+                            <Route path="/terms-of-use" element={<TermsOfUse />} />
+                            <Route path="/legal-mentions" element={<LegalMentions />} />
+                            <Route path="/products/details/:id" element={<ItemDetails />} />
+                            <Route path="/products/:tags" element={<ProductsTags />} />
+                            <Route path="/category/:id" element={<CategoryDetails />} />
+                            <Route path="/category/:id/:tags" element={<ProductsTags />} />
+                            <Route path="/end-fast-tech" element={<EndFastTech />} />
+                            <Route path="/garantia" element={<Warranty />} />
+                            <Route path="/ayuda" element={<Help />} />
+                            <Route path="/privacidad" element={<Privacy />} />
+                            <Route path="/cookies" element={<Cookies />} />
+                            <Route path="/vender" element={<Sell />} />
+                            <Route path="*" element={<NotFound />} />
+                        </Routes>
+                    </Suspense>
+                </ErrorBoundary>
             </main>
             <Footer />
         </div>

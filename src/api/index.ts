@@ -13,6 +13,20 @@ import {
 
 const API_ENDPOINT = import.meta.env.VITE_API_URL;
 
+/**
+ * Error de la API con su causa:
+ * - "unavailable": no hay conexión, el servidor no responde o devuelve 5xx (502, 504…). Merece reintentar.
+ * - "client": la API responde pero rechaza la petición (4xx, id inválido, datos inesperados). Reintentar no sirve.
+ */
+export class ApiError extends Error {
+    constructor(message: string, public readonly kind: "unavailable" | "client", public readonly status?: number) {
+        super(message);
+        this.name = "ApiError";
+    }
+}
+
+export const isApiUnavailable = (error: unknown) => error instanceof ApiError && error.kind === "unavailable";
+
 type QueryValue = string | number | boolean | undefined | null;
 type QueryParams = Record<string, QueryValue>;
 
@@ -43,24 +57,30 @@ async function apiGet<T extends z.ZodTypeAny>(
     } catch (err) {
         // Dejamos pasar la cancelación tal cual para que React Query la reconozca
         if ((err as Error)?.name === "AbortError") throw err;
-        throw new Error(errorMessage);
+        throw new ApiError(errorMessage, "unavailable");
     }
 
     if (!response.ok) {
-        throw new Error(errorMessage);
+        throw new ApiError(errorMessage, response.status >= 500 ? "unavailable" : "client", response.status);
     }
 
-    const data = await response.json();
+    let data;
+    try {
+        data = await response.json();
+    } catch {
+        // Respuesta que no es JSON (p. ej. la página de error de un proxy)
+        throw new ApiError(errorMessage, "unavailable", response.status);
+    }
 
     if (data.error) {
-        throw new Error(data.message || errorMessage);
+        throw new ApiError(data.message || errorMessage, "client", response.status);
     }
 
     const result = schema.safeParse(data.data);
 
     if (!result.success) {
         console.error(result.error);
-        throw new Error(errorMessage);
+        throw new ApiError(errorMessage, "client", response.status);
     }
 
     return result.data;

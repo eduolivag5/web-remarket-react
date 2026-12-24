@@ -20,7 +20,7 @@ export default function YouTubeEmbed() {
             ) : (
                 <iframe
                     className="w-full aspect-video rounded-lg"
-                    src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                    src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
                     title="YouTube video"
                     allow="autoplay; encrypted-media"
                     allowFullScreen

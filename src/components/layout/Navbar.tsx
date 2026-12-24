@@ -16,6 +16,7 @@ const categories = [
 const secondaryLinks = [
   { to: "/catalog?maxPrice=300&sort=price_asc", label: "Menos de 300 €" },
   { to: "/catalog?status=4", label: "Estado Premium" },
+  { to: "/vender", label: "Vende tu móvil" },
   { to: "/end-fast-tech", label: "Sostenibilidad" },
 ];
 
@@ -72,6 +73,7 @@ export default function NavbarComponent() {
           <SearchInput
             value={params.get("search") ?? ""}
             onSearch={onSearch}
+            suggestions
             className="hidden max-w-xl flex-1 md:block"
           />
 

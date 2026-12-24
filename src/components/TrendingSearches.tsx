@@ -1,16 +1,9 @@
 import { Link } from "react-router-dom"
 import { Search, TrendingUp } from "lucide-react"
+import { popularBrands, popularSearches } from "../data/search"
 
-const popular = ["iPhone", "Galaxy", "iPad", "MacBook", "Pixel", "Xiaomi", "Surface", "Galaxy Tab"]
-
-const brands = [
-    { name: "Apple", to: "/products/apple" },
-    { name: "Samsung", to: "/products/samsung" },
-    { name: "Google", to: "/products/google" },
-    { name: "Xiaomi", to: "/catalog?search=xiaomi" },
-    { name: "Microsoft", to: "/catalog?search=surface" },
-    { name: "Huawei", to: "/catalog?search=huawei" },
-]
+const popular = popularSearches
+const brands = popularBrands
 
 /* Búsquedas populares y marcas: accesos directos compactos */
 export default function TrendingSearches() {

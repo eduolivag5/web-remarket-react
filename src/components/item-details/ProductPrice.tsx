@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import FavoriteButton from '../FavoriteButton';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { InfoItem } from '../InfoItem';
 import ShippingIcon from '../../icons/Shipping';
 import GarantiaIcon from '../../icons/Garantia';
@@ -97,6 +98,9 @@ export default function ProductPrice({ item }: { item: Product }) {
                 />
                 <InfoItem Icon={GarantiaIcon} title="30 días de prueba" subtitle="24 meses de garantía comercial" />
                 <InfoItem Icon={VerificationIcon} title="Reacondicionado por expertos" subtitle="Más de 25 puntos de control" />
+                <Link to="/garantia" className="inline-flex items-center gap-1 text-sm font-semibold text-gray-900 transition-colors duration-300 hover:text-gray-600">
+                    Cómo funcionan la garantía y las devoluciones <ArrowRight size={14} />
+                </Link>
             </div>
         </div>
     )

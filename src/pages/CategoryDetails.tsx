@@ -21,7 +21,10 @@ export default function CategoryDetails() {
     // Las categorías de la tienda son fijas: un id desconocido es un 404
     const exists = CATEGORIES.some(c => String(c.id) === id);
 
-    usePageTitle(exists ? categoryInfo?.name : "Página no encontrada");
+    usePageTitle(
+        exists ? categoryInfo?.name : "Página no encontrada",
+        exists && categoryInfo ? `${categoryInfo.name} reacondicionados hasta un 70% más baratos, revisados por expertos y con 24 meses de garantía.` : undefined,
+    );
 
     // Memo: el objeto debe ser estable para no recalcular los filtros en cada render
     const fixed = useMemo(() => ({ category: id }), [id]);
