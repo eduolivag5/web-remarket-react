@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gallery } from "../components/Gallery";
 import Checkpoints from "../components/Checkpoints";
@@ -12,6 +12,7 @@ import { CATEGORIES } from "../lib/product";
 import { recordProductView } from "../lib/account";
 import { Crumb } from "../components/PageHeader";
 import { usePageTitle } from "../lib/usePageTitle";
+import NotFound from "./NotFound";
 
 function ItemDetailsSkeleton() {
     return (
@@ -38,7 +39,7 @@ export default function ItemDetails() {
     // Si venimos de una lista, el producto se pinta al instante con los datos cacheados
     const { data: item, isError } = useQuery(productDetailsQuery(id, queryClient));
 
-    usePageTitle(item?.nameShort);
+    usePageTitle(item?.nameShort ?? (isError ? "Página no encontrada" : undefined));
 
     // Para "Vistos recientemente" en Mi cuenta: una vez por producto abierto
     useEffect(() => {
@@ -48,11 +49,10 @@ export default function ItemDetails() {
 
     if (isError && !item) {
         return (
-            <div className="card mx-auto max-w-md space-y-3 p-10 text-center">
-                <p className="text-lg font-semibold text-gray-900">No hemos encontrado este producto</p>
-                <p className="text-sm text-gray-500">Puede que ya no esté disponible.</p>
-                <Link to="/" className="btn-primary mt-2">Volver al inicio</Link>
-            </div>
+            <NotFound
+                title="No hemos encontrado este producto"
+                description="Puede que ya no esté disponible o que el enlace no sea correcto. Echa un vistazo a otros dispositivos reacondicionados."
+            />
         );
     }
 

@@ -1,8 +1,9 @@
 import { useCallback } from "react";
-import { Smartphone, Tablet, Laptop, Home, User, ShoppingBag, Search, LayoutGrid, Truck, ShieldCheck, RefreshCw } from "lucide-react";
+import { Smartphone, Tablet, Laptop, Home, User, ShoppingBag, Heart, Search, LayoutGrid, Truck, ShieldCheck, RefreshCw } from "lucide-react";
 import { NavLink, Link, useNavigate, useSearchParams } from "react-router-dom";
 import SearchInput from "../catalog/SearchInput";
 import { useCart } from "../../lib/cart";
+import { useFavorites } from "../../lib/account";
 import Toaster from "../ui/Toaster";
 import Logo from "../ui/Logo";
 
@@ -39,6 +40,7 @@ export default function NavbarComponent() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { count } = useCart();
+  const favorites = useFavorites().length;
 
   const onSearch = useCallback((value: string | undefined) => {
     navigate(value ? `/catalog?search=${encodeURIComponent(value)}` : "/catalog");
@@ -74,6 +76,21 @@ export default function NavbarComponent() {
           />
 
           <div className="ml-auto flex items-center gap-2">
+            <Link
+              to="/profile#favoritos"
+              className="btn-icon relative"
+              aria-label={favorites > 0 ? `Favoritos, ${favorites} ${favorites === 1 ? "producto" : "productos"}` : "Favoritos"}
+            >
+              <Heart size={18} className={favorites > 0 ? "fill-rose-500 text-rose-500" : undefined} />
+              {favorites > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-900 px-1 text-[11px] font-bold tabular-nums text-white ring-2 ring-white"
+                >
+                  {favorites > 9 ? "9+" : favorites}
+                </span>
+              )}
+            </Link>
             <Link
               to="/cart"
               className="btn-icon relative"

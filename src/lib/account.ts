@@ -8,6 +8,7 @@ import type { Product } from "../types";
  * - Datos personales que el usuario rellena
  * - Pedidos de demostración (al finalizar la compra)
  * - Productos vistos recientemente
+ * - Favoritos (lista de deseos)
  */
 
 /* Datos personales */
@@ -76,10 +77,57 @@ export function recordProductView(product: Product) {
 
 export const clearRecentlyViewed = recentStore.reset;
 
+/* Favoritos: se guarda una copia mínima del producto para pintarlo sin pedir nada a la API */
+const FavoriteSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    image: z.string().optional(),
+    minPrice: z.number().optional(),
+    maxPrice: z.number().optional(),
+    addedAt: z.number(),
+});
+export type FavoriteProduct = z.infer<typeof FavoriteSchema>;
+const MAX_FAVORITES = 60;
+
+const favoritesStore = createLocalStore<FavoriteProduct[]>("remarket:favorites:v1", z.array(FavoriteSchema), []);
+export const useFavorites = favoritesStore.useStore;
+
+export function favoriteFromProduct(product: Product): FavoriteProduct {
+    const prices = product.prices.map(p => p.price);
+    return {
+        id: product.id,
+        name: product.nameShort,
+        image: product.images[0],
+        minPrice: prices.length ? Math.min(...prices) : undefined,
+        maxPrice: prices.length ? Math.max(...prices) : undefined,
+        addedAt: Date.now(),
+    };
+}
+
+/* Quita un favorito; devuelve su posición para poder deshacer */
+export function removeFavorite(id: string) {
+    const index = favoritesStore.get().findIndex(f => f.id === id);
+    favoritesStore.set(prev => prev.filter(f => f.id !== id));
+    return index;
+}
+
+/* Añade (o vuelve a poner en su posición, para "Deshacer") */
+export function addFavorite(entry: FavoriteProduct, index = 0) {
+    favoritesStore.set(prev => {
+        if (prev.some(f => f.id === entry.id)) return prev;
+        const next = [...prev];
+        next.splice(Math.max(0, Math.min(index, next.length)), 0, entry);
+        return next.slice(0, MAX_FAVORITES);
+    });
+}
+
+export const clearFavorites = favoritesStore.reset;
+
 /* Borra todo lo guardado en este navegador */
 export function clearAccountData() {
     profileStore.reset();
     ordersStore.reset();
     recentStore.reset();
+    favoritesStore.reset();
     clearCart();
 }

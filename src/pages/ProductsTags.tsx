@@ -10,6 +10,8 @@ import ProductBrowser from '../components/catalog/ProductBrowser';
 import CategoryHero from '../components/catalog/CategoryHero';
 import BuyingGuide from '../components/BuyingGuide';
 import { usePageTitle } from "../lib/usePageTitle";
+import { CATEGORIES } from "../lib/product";
+import NotFound from "./NotFound";
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -21,10 +23,17 @@ export default function ProductsTags() {
 
     const label = tags ? capitalize(tags) : "Productos";
 
-    usePageTitle(label);
+    // Las categorías de la tienda son fijas: un id desconocido es un 404
+    const exists = !id || CATEGORIES.some(c => String(c.id) === id);
+
+    usePageTitle(exists ? label : "Página no encontrada");
 
     // Categoría y etiqueta fijas; el resto de filtros los elige el usuario
     const fixed = useMemo(() => ({ category: id, tags }), [id, tags]);
+
+    if (!exists) {
+        return <NotFound title="Esta categoría no existe" description="Puede que el enlace esté mal escrito. Estas son las categorías de la tienda:" />;
+    }
 
     const crumbs: Crumb[] = [{ label: "Inicio", to: "/" }];
     if (id) crumbs.push({ label: categoryInfo?.name ?? "Categoría", to: `/category/${id}` });

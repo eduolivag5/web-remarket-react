@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Heart } from 'lucide-react';
+import FavoriteButton from '../FavoriteButton';
 import { useSearchParams } from 'react-router-dom';
 import { InfoItem } from '../InfoItem';
 import ShippingIcon from '../../icons/Shipping';
@@ -85,9 +85,7 @@ export default function ProductPrice({ item }: { item: Product }) {
                     <button onClick={scrollToBuy} className="btn-primary flex-1 py-3.5 text-base">
                         Elegir configuración
                     </button>
-                    <button className="btn-icon h-[52px] w-[52px] rounded-xl" aria-label="Añadir a favoritos">
-                        <Heart size={20} />
-                    </button>
+                    <FavoriteButton product={item} variant="large" />
                 </div>
             </div>
 

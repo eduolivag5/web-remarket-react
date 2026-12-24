@@ -9,6 +9,8 @@ import ProductBrowser from '../components/catalog/ProductBrowser';
 import CategoryHero from '../components/catalog/CategoryHero';
 import BuyingGuide from '../components/BuyingGuide';
 import { usePageTitle } from "../lib/usePageTitle";
+import { CATEGORIES } from "../lib/product";
+import NotFound from "./NotFound";
 
 export default function CategoryDetails() {
     const { id } = useParams();
@@ -16,11 +18,18 @@ export default function CategoryDetails() {
     // La categoría (título) y los productos/marcas salen en paralelo
     const { data: categoryInfo, isPending: cPending, isError: cError } = useQuery(categoryQuery(id));
 
-    usePageTitle(categoryInfo?.name);
+    // Las categorías de la tienda son fijas: un id desconocido es un 404
+    const exists = CATEGORIES.some(c => String(c.id) === id);
+
+    usePageTitle(exists ? categoryInfo?.name : "Página no encontrada");
 
     // Memo: el objeto debe ser estable para no recalcular los filtros en cada render
     const fixed = useMemo(() => ({ category: id }), [id]);
     const categoryName = categoryInfo?.name;
+
+    if (!exists) {
+        return <NotFound title="Esta categoría no existe" description="Puede que el enlace esté mal escrito. Estas son las categorías de la tienda:" />;
+    }
 
     return (
         <div className="space-y-12 md:space-y-16">

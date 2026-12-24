@@ -1,12 +1,13 @@
 import { FormEvent, ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-    ArrowRight, ChevronDown, ChevronRight, FileText, HelpCircle, Leaf, Lock, Package, PiggyBank,
-    Recycle, Scale, ShieldCheck, ShoppingBag, Trash2, User,
+    ArrowRight, ChevronDown, ChevronRight, FileText, Heart, HelpCircle, Leaf, Lock, Package, PiggyBank,
+    Recycle, Scale, ShieldCheck, ShoppingBag, Trash2, User, X,
 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import {
-    clearAccountData, clearRecentlyViewed, Order, ProfileData, saveProfile, useOrders, useProfile, useRecentlyViewed,
+    addFavorite, clearAccountData, clearRecentlyViewed, FavoriteProduct, Order, ProfileData, removeFavorite, saveProfile,
+    useFavorites, useOrders, useProfile, useRecentlyViewed,
 } from "../lib/account";
 import { useCart } from "../lib/cart";
 import { formatStorage } from "../lib/product";
@@ -84,6 +85,7 @@ export default function Profile() {
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
                 <div className="min-w-0 space-y-6">
                     <OrdersSection orders={orders} />
+                    <FavoritesSection />
                     <RecentlyViewed />
                 </div>
 
@@ -199,6 +201,68 @@ function OrderCard({ order }: { order: Order }) {
                 </div>
             </details>
         </li>
+    );
+}
+
+function FavoritesSection() {
+    const favorites = useFavorites();
+
+    const remove = (fav: FavoriteProduct) => {
+        const index = removeFavorite(fav.id);
+        toast({
+            title: "Eliminado de favoritos",
+            description: fav.name,
+            image: fav.image,
+            action: { label: "Deshacer", onClick: () => addFavorite(fav, index) },
+        });
+    };
+
+    return (
+        <Panel id="favoritos" title="Favoritos" action={favorites.length > 0 && <span className="badge-neutral">{favorites.length}</span>}>
+            {favorites.length === 0 ? (
+                <div className="flex flex-col items-center gap-4 rounded-2xl bg-gray-50 px-6 py-10 text-center">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-gray-900 ring-1 ring-inset ring-gray-200">
+                        <Heart size={22} />
+                    </span>
+                    <div className="space-y-1">
+                        <p className="font-semibold text-gray-900">Aún no tienes favoritos</p>
+                        <p className="text-sm text-gray-500">Pulsa el corazón de cualquier producto para guardarlo aquí y compararlo después.</p>
+                    </div>
+                    <Link to="/catalog" className="btn-secondary px-5 py-3">
+                        Explorar catálogo <ArrowRight size={16} />
+                    </Link>
+                </div>
+            ) : (
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {favorites.map(f => (
+                        <li key={f.id} className="relative">
+                            <Link to={`/products/details/${f.id}`} className="group block space-y-2">
+                                <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gray-50 p-3 transition-colors duration-300 group-hover:bg-gray-100">
+                                    {f.image
+                                        ? <img src={f.image} alt="" width={160} height={160} loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply" />
+                                        : <ShoppingBag size={24} className="text-gray-300" />}
+                                </span>
+                                <span className="block truncate text-sm font-medium text-gray-900 group-hover:underline">{f.name}</span>
+                                {f.minPrice !== undefined && (
+                                    <span className="block text-xs text-gray-500">
+                                        Desde <span className="font-semibold tabular-nums text-gray-900">{formatPrice(f.minPrice)}</span>
+                                    </span>
+                                )}
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => remove(f)}
+                                aria-label={`Quitar ${f.name} de favoritos`}
+                                title="Quitar de favoritos"
+                                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow-card transition-colors duration-300 hover:text-gray-900"
+                            >
+                                <X size={14} />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Panel>
     );
 }
 
@@ -328,14 +392,14 @@ function PrivacyCard() {
     const erase = () => {
         clearAccountData();
         setConfirming(false);
-        toast({ title: "Datos borrados", description: "Se han eliminado tus datos, pedidos, historial y cesta de este navegador." });
+        toast({ title: "Datos borrados", description: "Se han eliminado tus datos, pedidos, favoritos, historial y cesta de este navegador." });
     };
 
     return (
         <section className="rounded-2xl border border-dashed border-gray-300 p-5">
             <p className="flex items-start gap-2.5 text-sm text-gray-600">
                 <Lock size={16} className="mt-0.5 shrink-0 text-gray-400" />
-                <span>Tus datos, pedidos e historial se guardan <b className="font-semibold text-gray-900">solo en este navegador</b>. No se envían a ningún servidor.</span>
+                <span>Tus datos, pedidos, favoritos e historial se guardan <b className="font-semibold text-gray-900">solo en este navegador</b>. No se envían a ningún servidor.</span>
             </p>
             {confirming ? (
                 <div className="mt-4 flex gap-2">

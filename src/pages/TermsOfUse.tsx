@@ -8,7 +8,7 @@ export default function TermsOfUse() {
             <div className='space-y-10'>
                 <div className='text-justify leading-loose space-y-2'>
                     <h1 className='font-bold text-lg'>Articulo 1 ¿Quiénes somos? ¿Qué proponemos?</h1>
-                    <p>1.1 [Nombre del titular] («ReMarket»), con domicilio social en [dirección] y datos de registro [registro mercantil], pone a disposición del Usuario una Plataforma con el nombre «ReMarket», con el fin de ponerlo en contacto con los Vendedores.</p>
+                    <p>1.1 ReMarket Demo, S.L. («ReMarket»), sociedad ficticia creada como proyecto de demostración y sin actividad comercial, con domicilio en Calle Ejemplo, 1, 28000 Madrid, pone a disposición del Usuario una Plataforma con el nombre «ReMarket», con el fin de ponerlo en contacto con los Vendedores.</p>
                     <p>1.2 ReMarket interviene como intermediario de alojamiento, no es Vendedor de los Productos ofertados y por lo tanto no se hace responsable de los Productos vendidos a través de la Plataforma, lo que el Usuario reconoce expresamente. Además, a menos que se indique lo contrario, ReMarket no es un distribuidor autorizado de una marca.</p>
                     <p>1.3 El propósito de estas Condiciones de uso (CGU) es establecer las reglas de acceso a la Plataforma y el uso de los servicios ofrecidos en la Plataforma. No regulan las relaciones entre los Usuarios y los Vendedores que están sujetas a las condiciones generales de venta, disponibles aquí. En consecuencia, el usuario entiende y reconoce que cualquier cuestión o reclamación relativa a la compra de un Producto en la plataforma se rige por las condiciones generales de venta que se pueden consultar aquí.</p>
                     <p>1.4 Las CGU se aplican a cualquier usuario que navegue por la Plataforma, independientemente de si se ha registrado o no en ella. </p>
@@ -36,7 +36,7 @@ export default function TermsOfUse() {
                         </tr>
                         <tr>
                             <td className='p-4 font-semibold'>Plataforma</td>
-                            <td className='p-4'>hará referencia al sitio web disponible en www.remarket.es y a la aplicación correspondiente.</td>
+                            <td className='p-4'>hará referencia a este sitio web de ReMarket.</td>
                         </tr>
                         <tr>
                             <td className='p-4 font-semibold'>Venedor(es)</td>

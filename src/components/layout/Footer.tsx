@@ -1,10 +1,18 @@
 import { Link } from "react-router-dom";
 import React from "react";
+import { Lock } from "lucide-react";
 import Logo from "../ui/Logo";
+import { CATEGORIES } from "../../lib/product";
 
-const servicesList = ["Garantía comercial", "Seguros", "Renove", "Descuento estudiantes", "Pago 100% seguro"];
 const paymentsMethodsList = ["visa", "mastercard", "amex", "oney", "paypal", "apple_pay", "google_pay"];
-const buyingGuidesList = ["Guías de compra", "Comparar productos", "Ideas de regalos"];
+
+/* Solo enlaces que llevan a algún sitio: nada de textos que parecen enlaces y no lo son */
+const accountLinks = [
+    { to: "/profile", label: "Mi cuenta" },
+    { to: "/profile#pedidos", label: "Mis pedidos" },
+    { to: "/profile#favoritos", label: "Favoritos" },
+    { to: "/cart", label: "Cesta" },
+];
 
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -22,18 +30,22 @@ export default function Footer() {
         <footer className="border-t border-gray-200/80 bg-white pb-24 pt-14 md:pb-10">
             <div className="page-container">
                 <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+                    <FooterColumn title="Comprar">
+                        <Link to="/catalog" className={linkClass}>Todo el catálogo</Link>
+                        {CATEGORIES.map(({ id, name }) => (
+                            <Link key={id} to={`/category/${id}`} className={linkClass}>{name}</Link>
+                        ))}
+                    </FooterColumn>
+
+                    <FooterColumn title="Tu cuenta">
+                        {accountLinks.map(({ to, label }) => (
+                            <Link key={to} to={to} className={linkClass}>{label}</Link>
+                        ))}
+                    </FooterColumn>
+
                     <FooterColumn title="Sobre ReMarket">
                         <Link to="/end-fast-tech" className={linkClass}>¿Quiénes somos?</Link>
                         <Link to="/#faq" className={linkClass}>Preguntas frecuentes</Link>
-                        <Link to="/profile" className={linkClass}>Mi cuenta</Link>
-                    </FooterColumn>
-
-                    <FooterColumn title="Servicios">
-                        {servicesList.map((service) => <span key={service}>{service}</span>)}
-                    </FooterColumn>
-
-                    <FooterColumn title="Guías de compra">
-                        {buyingGuidesList.map((guide) => <span key={guide}>{guide}</span>)}
                     </FooterColumn>
 
                     <FooterColumn title="Condiciones legales">
@@ -43,6 +55,9 @@ export default function Footer() {
                 </div>
 
                 <div className="mt-12 flex flex-wrap items-center gap-2">
+                    <span className="mr-2 inline-flex items-center gap-1.5 text-sm font-medium text-gray-700">
+                        <Lock size={14} className="text-gray-400" aria-hidden="true" /> Pago 100% seguro
+                    </span>
                     {paymentsMethodsList.map((method) => (
                         <img
                             key={method}

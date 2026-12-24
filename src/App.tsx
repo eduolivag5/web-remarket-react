@@ -16,6 +16,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const Cart = lazy(() => import("./pages/Cart"));
 const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
 const LegalMentions = lazy(() => import("./pages/LegalMentions"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 export default function App() {
     const location = useLocation();
@@ -62,6 +63,7 @@ export default function App() {
                         <Route path="/category/:id" element={<CategoryDetails />} />
                         <Route path="/category/:id/:tags" element={<ProductsTags />} />
                         <Route path="/end-fast-tech" element={<EndFastTech />} />
+                        <Route path="*" element={<NotFound />} />
                     </Routes>
                 </Suspense>
             </main>
