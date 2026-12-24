@@ -1,4 +1,3 @@
-import { Card } from "@heroui/react";
 import YouTubeEmbed from "../components/YoutubeEmbed";
 import SectionTitle from "../components/SectionTitle";
 
@@ -83,10 +82,10 @@ export default function EndFastTech() {
 
             <div className="flex flex-col md:flex-row gap-4">
                 {tips.map((tip) => 
-                    <Card className="flex-1 p-4 text-center">
+                    <div className="card flex-1 p-4 text-center">
                         <p className="text-xl font-medium mb-2">{tip.title}</p>
-                        <img src={`/tips/${tip.image}`} />
-                    </Card>
+                        <img src={`/tips/${tip.image}`} alt="" loading="lazy" decoding="async" />
+                    </div>
                 )}                    
             </div>
 

@@ -1,49 +1,65 @@
-import NavbarComponent from "./components/layout/Navbar";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import Home from "./pages/Home";
-import ItemDetails from "./pages/ItemDetails";
+import NavbarComponent from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
-import TermsOfUse from "./pages/TermsOfUse";
-import LegalMentions from "./pages/LegalMentions";
-import { useEffect } from "react";
-import CategoryDetails from "./pages/CategoryDetails";
-import ProductsTags from "./pages/ProductsTags";
-import EndFastTech from "./pages/EndFastTech";
-import Profile from "./pages/Profile";
-import Cart from "./pages/Cart";
+import PageFallback from "./components/layout/PageFallback";
+import Home from "./pages/Home";
+
+// La Home se carga directamente (es la página de entrada); el resto bajo demanda,
+// así el primer acceso descarga mucho menos JavaScript.
+const ItemDetails = lazy(() => import("./pages/ItemDetails"));
+const Catalog = lazy(() => import("./pages/Catalog"));
+const CategoryDetails = lazy(() => import("./pages/CategoryDetails"));
+const ProductsTags = lazy(() => import("./pages/ProductsTags"));
+const EndFastTech = lazy(() => import("./pages/EndFastTech"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Cart = lazy(() => import("./pages/Cart"));
+const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
+const LegalMentions = lazy(() => import("./pages/LegalMentions"));
 
 export default function App() {
-
     const location = useLocation();
 
+    // Al cambiar de página se vuelve arriba; con #ancla (p. ej. /profile#pedidos) se baja a esa sección.
+    // Las páginas se cargan bajo demanda, así que se espera (máx. ~2 s) a que exista el elemento.
     useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "instant" }); 
-    }, [location.pathname]);
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!id) {
+            window.scrollTo({ top: 0, behavior: "instant" });
+            return;
+        }
+        let frame = 0;
+        const started = performance.now();
+        const tryScroll = () => {
+            const target = document.getElementById(id);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            else if (performance.now() - started < 2000) frame = requestAnimationFrame(tryScroll);
+        };
+        tryScroll();
+        return () => cancelAnimationFrame(frame);
+    }, [location.pathname, location.hash]);
 
     return (
-        <div className="">
+        <div className="flex min-h-screen flex-col bg-[#f8f9fc]">
             <NavbarComponent />
-            <main className="
-                overflow-x-hidden min-h-screen 
-                px-4 max-w-6xl mx-auto 
-                py-10 md:pt-24 md:pb-10
-            ">
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/profile" element={<Profile />} />
-                    <Route path="/cart" element={<Cart />} />
-                    <Route path="/terms-of-use" element={<TermsOfUse />} />
-                    <Route path="/legal-mentions" element={<LegalMentions />} />
-                    <Route path="/products/details/:id" element={<ItemDetails />} />
-                    <Route path="/products/:tags" element={<ProductsTags />} />
-                    <Route path="/category/:id" element={<CategoryDetails />} />
-                    <Route path="/category/:id/:tags" element={<ProductsTags />} />
-                    <Route path="/end-fast-tech" element={<EndFastTech />} />
-                </Routes>
+            <main className="page-container flex-1 overflow-x-clip pb-32 pt-6 md:pb-20 md:pt-10">
+                <Suspense fallback={<PageFallback />}>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/catalog" element={<Catalog />} />
+                        <Route path="/profile" element={<Profile />} />
+                        <Route path="/cart" element={<Cart />} />
+                        <Route path="/terms-of-use" element={<TermsOfUse />} />
+                        <Route path="/legal-mentions" element={<LegalMentions />} />
+                        <Route path="/products/details/:id" element={<ItemDetails />} />
+                        <Route path="/products/:tags" element={<ProductsTags />} />
+                        <Route path="/category/:id" element={<CategoryDetails />} />
+                        <Route path="/category/:id/:tags" element={<ProductsTags />} />
+                        <Route path="/end-fast-tech" element={<EndFastTech />} />
+                    </Routes>
+                </Suspense>
             </main>
-            <div className="bg-white p-8 pb-32 md:pb-8">
-                <Footer />
-            </div>            
+            <Footer />
         </div>
-    )
+    );
 }

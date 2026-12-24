@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { Product } from "../types";
 import { Carrusel } from "./Carrusel";
 import ProductItem from "./ProductItem";
@@ -5,17 +6,19 @@ import ProductItem from "./ProductItem";
 interface ProductsListProps {
     items: Product[] | undefined;
     isLoading: boolean;
+    title?: string;
+    subtitle?: string;
+    action?: ReactNode;
 }
 
-export default function ProductsList({ items, isLoading }: ProductsListProps) {
-    // Generamos 5 espacios para el esqueleto
-    const skeletonItems = Array.from({ length: 5 }).map((_, i) => ({ id: `skeleton-${i}` }));
-
+export default function ProductsList({ items, isLoading, title = "Sugerencias para ti", subtitle, action }: ProductsListProps) {
     return (
-        <Carrusel 
-            title="Sugerencias para ti"
+        <Carrusel
+            title={title}
+            subtitle={subtitle}
+            action={action}
             format="full"
-            itemsList={isLoading ? (skeletonItems as any) : (items || [])}
+            itemsList={items ?? []}
             ElementToRender={ProductItem}
             isLoading={isLoading}
         />

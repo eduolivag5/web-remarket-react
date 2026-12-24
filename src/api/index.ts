@@ -1,248 +1,149 @@
-import { BrandsListSchema, CategoriesListSchema, Category, CategorySchema, ProductSchema, ProductsListSchema, ReviewsListSchema, StatusListSchema } from "../types";
+import { z } from "zod";
+import {
+    BrandsListSchema,
+    CategoriesListSchema,
+    Category,
+    CategorySchema,
+    Product,
+    ProductSchema,
+    ProductsListSchema,
+    ReviewsListSchema,
+    StatusListSchema
+} from "../types";
 
 const API_ENDPOINT = import.meta.env.VITE_API_URL;
 
-export async function getAllProducts() {
-    const url = `${API_ENDPOINT}/products`
+type QueryValue = string | number | boolean | undefined | null;
+type QueryParams = Record<string, QueryValue>;
 
-    try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Error al obtener los productos");
+/**
+ * Petición GET genérica a la API: construye la query string (omitiendo valores vacíos),
+ * permite cancelar con AbortSignal (React Query lo pasa al abandonar la página)
+ * y valida la respuesta con zod.
+ */
+async function apiGet<T extends z.ZodTypeAny>(
+    path: string,
+    schema: T,
+    errorMessage: string,
+    params: QueryParams = {},
+    signal?: AbortSignal
+): Promise<z.infer<T>> {
+    const search = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== null && value !== "") {
+            search.append(key, String(value));
         }
-
-        const data = await response.json();
-
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = ProductsListSchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error)
-            throw new Error("Error de validación de los productos");
-        }
-
-        return result.data.filter(product => product.prices.length > 0);
-
-    } catch (err) {
-        throw new Error("Error al obtener los productos");
     }
+    const qs = search.toString();
+    const url = `${API_ENDPOINT}/${path}${qs ? `?${qs}` : ""}`;
+
+    let response: Response;
+    try {
+        response = await fetch(url, { signal });
+    } catch (err) {
+        // Dejamos pasar la cancelación tal cual para que React Query la reconozca
+        if ((err as Error)?.name === "AbortError") throw err;
+        throw new Error(errorMessage);
+    }
+
+    if (!response.ok) {
+        throw new Error(errorMessage);
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+        throw new Error(data.message || errorMessage);
+    }
+
+    const result = schema.safeParse(data.data);
+
+    if (!result.success) {
+        console.error(result.error);
+        throw new Error(errorMessage);
+    }
+
+    return result.data;
 }
 
-export async function getProductDetailsById(id?: string) {
-    const url = `${API_ENDPOINT}/products?id=${id}`
+/* PRODUCTOS */
 
-    try {
-        const response = await fetch(url);
+export type ProductSort = "newest" | "oldest" | "name_asc" | "name_desc" | "price_asc" | "price_desc";
 
-        if (!response.ok) {
-            throw new Error("Error al obtener los productos");
-        }
-
-        const data = await response.json();
-
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = ProductSchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error)
-            throw new Error("Error de validación de los productos");
-        }
-
-        return result.data;
-
-    } catch (err) {
-        throw new Error("Error al obtener los productos");
-    }
+export interface ProductFilters {
+    search?: string;
+    category?: string | number;
+    brand?: string | number;
+    tags?: string;
+    colors?: string;
+    storage?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    status?: number;
+    sort?: ProductSort;
+    limit?: number;
+    page?: number;
 }
 
-export async function getProductsFiltered(category?: string, tags?: string) {
-    const params = new URLSearchParams();
+/**
+ * Busca productos aplicando los filtros en el servidor.
+ * Por defecto pide minPrice=0, lo que hace que la API devuelva solo productos
+ * que tienen al menos un precio (antes se filtraba en el cliente, y con `limit`
+ * eso podía devolver menos productos de los pedidos).
+ */
+export async function searchProducts(filters: ProductFilters = {}, signal?: AbortSignal) {
+    const params: QueryParams = { minPrice: 0, ...filters };
 
-    if (category) params.append("category", category);
-    if (tags) params.append("tags", tags); // Ej: "iphone,movil"
+    const products = await apiGet(
+        "products", ProductsListSchema, "Error al obtener los productos", params, signal
+    );
 
-    const url = `${API_ENDPOINT}/products?${params.toString()}`;
-
-    try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Error al obtener los productos");
-        }
-
-        const data = await response.json();
-
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = ProductsListSchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error);
-            throw new Error("Error de validación de los productos");
-        }
-
-        return result.data.filter(product => product.prices.length > 0);
-
-    } catch (err) {
-        throw new Error("Error al obtener los productos");
-    }
+    // Salvaguarda por si la API no aplicase el filtro de precio
+    return products.filter(product => product.prices.length > 0);
 }
 
-export async function getAllReviews() {
-    const url = `${API_ENDPOINT}/reviews`
-
-    try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Error al obtener las reviews.");
-        }
-
-        const data = await response.json();
-
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = ReviewsListSchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error)
-            throw new Error("Error de validación de las reviews.");
-        }
-
-        return result.data;
-
-    } catch (err) {
-        throw new Error("Error al obtener las reviews.");
-    }
+export function getProductDetailsById(id?: string, signal?: AbortSignal): Promise<Product> {
+    return apiGet("products", ProductSchema, "Error al obtener el producto", { id }, signal);
 }
 
-export async function getAllCategories() {
-    const url = `${API_ENDPOINT}/categories`
+/* REVIEWS */
 
-    try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Error al obtener las categorias.");
-        }
-
-        const data = await response.json();
-
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = CategoriesListSchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error)
-            throw new Error("Error de validación de las categorias.");
-        }
-
-        return result.data;
-
-    } catch (err) {
-        throw new Error("Error al obtener las reviews.");
-    }
+export interface ReviewFilters {
+    product?: string;
+    minStars?: number;
+    maxStars?: number;
+    withImage?: boolean;
+    sort?: "stars_desc" | "stars_asc";
+    limit?: number;
+    page?: number;
 }
 
-export async function getCategoryInfo(id?: string) {
-    const url = `${API_ENDPOINT}/categories?id=${id}`
-
-    try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Error al obtener las categorias.");
-        }
-
-        const data = await response.json();
-
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = CategorySchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error)
-            throw new Error("Error de validación de las categorias.");
-        }
-
-        return result.data;
-
-    } catch (err) {
-        throw new Error("Error al obtener las reviews.");
-    }
+export function getReviews(filters: ReviewFilters = {}, signal?: AbortSignal) {
+    return apiGet(
+        "reviews", ReviewsListSchema, "Error al obtener las reviews.", { ...filters }, signal
+    );
 }
 
-export async function getBrandsByCategory(id_category?: Category["id"]) {
-    const url = `${API_ENDPOINT}/brands?category=${id_category}`
+/* CATEGORÍAS */
 
-    try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Error al obtener las marcas.");
-        }
-
-        const data = await response.json();
-
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = BrandsListSchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error)
-            throw new Error("Error de validación de las marcas.");
-        }
-
-        return result.data;
-
-    } catch (err) {
-        throw new Error("Error al obtener las marcas.");
-    }
+export function getAllCategories(signal?: AbortSignal) {
+    return apiGet("categories", CategoriesListSchema, "Error al obtener las categorias.", {}, signal);
 }
 
-export async function getAllSalesStatus() {
-    const url = `${API_ENDPOINT}/phone_status`
+export function getCategoryInfo(id?: string, signal?: AbortSignal) {
+    return apiGet("categories", CategorySchema, "Error al obtener la categoria.", { id }, signal);
+}
 
-    try {
-        const response = await fetch(url);
+/* MARCAS */
 
-        if (!response.ok) {
-            throw new Error("Error al obtener los estados de venta.");
-        }
+export function getBrandsByCategory(idCategory?: Category["id"] | string, signal?: AbortSignal) {
+    return apiGet(
+        "brands", BrandsListSchema, "Error al obtener las marcas.", { category: idCategory }, signal
+    );
+}
 
-        const data = await response.json();
+/* ESTADOS DE VENTA */
 
-        if (data.error) {
-            throw new Error(data.message || "Error desconocido en la respuesta");
-        }
-
-        const result = StatusListSchema.safeParse(data.data);
-
-        if (!result.success) {
-            console.log(result.error)
-            throw new Error("Error de validación de los estados de venta.");
-        }
-
-        return result.data;
-
-    } catch (err) {
-        throw new Error("Error al obtener los estados de venta.");
-    }
+export function getAllSalesStatus(signal?: AbortSignal) {
+    return apiGet("phone_status", StatusListSchema, "Error al obtener los estados de venta.", {}, signal);
 }

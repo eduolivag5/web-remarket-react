@@ -1,51 +1,54 @@
 import { useQuery } from '@tanstack/react-query'
-import { Category } from '../types'
-import { getBrandsByCategory } from '../api'
 import { Link } from 'react-router-dom'
-import { Skeleton } from '@heroui/react'
+import { brandsQuery } from '../api/queries'
+import SectionHeader from './SectionHeader'
 
 interface BrandsProps {
-    category: Category
+    categoryId?: string
+    categoryName?: string
     isLoadingCategory: boolean
 }
 
-export default function Brands({ category, isLoadingCategory }: BrandsProps) {
-    const { data: brandsList, isPending, isError } = useQuery({
-        queryKey: [`brands-list-${category?.id}`],
-        queryFn: () => getBrandsByCategory(category!.id),
-        enabled: !!category?.id // Solo se ejecuta si tenemos el ID de categoría
-    });
+export default function Brands({ categoryId, categoryName, isLoadingCategory }: BrandsProps) {
+    // Usa el id de la URL directamente: no espera a que cargue la info de la categoría
+    const { data: brandsList, isPending, isError } = useQuery(brandsQuery(categoryId));
 
-    const loading = isLoadingCategory || isPending || isError;
-    const displayBrands = loading 
-        ? Array.from({ length: 4 }).map((_, i) => ({ id: i })) 
-        : (brandsList || []);
+    const loading = isPending || isError;
+
+    if (!loading && (!brandsList || brandsList.length === 0)) return null;
 
     return (
-        <div className="w-full space-y-2">
-            {loading ? (
-                <Skeleton className="w-48 h-6 rounded-lg" />
-            ) : (
-                <span className="font-semibold text-xl">{`${category?.name} baratos`}</span>
-            )}
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {displayBrands.map((item: any, i) => (
-                    <div key={item.id || i} className="space-y-1">
-                        {loading ? (
-                            <>
-                                <Skeleton className="aspect-video w-full rounded-xl" />
-                                <Skeleton className="w-20 h-5 rounded-lg ml-1" />
-                            </>
-                        ) : (
-                            <Link to={`/category/${category?.id}/${item.marca.toLowerCase()}`} className="group">
-                                <img src={item.imgHeader} className="rounded-xl object-cover transition-shadow duration-300 group-hover:shadow-lg" />
-                                <p className="px-1 font-bold text-lg">{item.marca}</p>
-                            </Link>
-                        )}
-                    </div>
-                ))}
-            </div>            
-        </div>
+        <section>
+            <SectionHeader
+                title={isLoadingCategory || !categoryName ? "Compra por marca" : `${categoryName} por marca`}
+            />
+            <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+                {loading
+                    ? Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="card w-[70%] shrink-0 snap-start overflow-hidden sm:w-auto" aria-hidden="true">
+                            <div className="aspect-video animate-pulse bg-gray-100" />
+                            <div className="p-4"><div className="h-4 w-20 animate-pulse rounded bg-gray-100" /></div>
+                        </div>
+                    ))
+                    : brandsList!.map((brand) => (
+                        <Link
+                            key={brand.id}
+                            to={`/category/${categoryId}/${brand.marca.toLowerCase()}`}
+                            className="card-interactive group w-[70%] shrink-0 snap-start overflow-hidden sm:w-auto"
+                        >
+                            <div className="aspect-video overflow-hidden bg-gray-100">
+                                <img
+                                    src={brand.imgHeader}
+                                    alt={brand.marca}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                                />
+                            </div>
+                            <p className="p-4 font-semibold text-gray-900">{brand.marca}</p>
+                        </Link>
+                    ))}
+            </div>
+        </section>
     );
 }

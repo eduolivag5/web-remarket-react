@@ -14,4 +14,16 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'), // ✅ Ahora sí funcionará en Netlify
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Librerías en bloques separados: cambian poco, así el navegador las mantiene
+        // en caché entre despliegues y solo descarga de nuevo el código de la app
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          query: ['@tanstack/react-query', 'zod'],
+        },
+      },
+    },
+  },
 })

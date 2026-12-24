@@ -1,26 +1,25 @@
-import ReviewItem from "./ReviewItem";
-import { Carrusel } from "./Carrusel";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAllReviews } from "../api";
+import { reviewsQuery } from "../api/queries";
+import ReviewsShowcase from "./reviews/ReviewsShowcase";
+
+// Sin ordenar por estrellas en la API: la media y la distribución deben calcularse
+// sobre todas las reseñas, no solo sobre las mejores (saldría una nota inflada)
+const SAMPLE_LIMIT = 100;
 
 export default function ReviewsList() {
-    const { data: reviewsList, isPending, isError } = useQuery({
-        queryFn: getAllReviews,
-        queryKey: [`reviews-list`],
-        retry: 1
-    });
+    const { data, isPending, isError } = useQuery(reviewsQuery({ limit: SAMPLE_LIMIT }));
 
-    // Generamos 3 esqueletos para el formato "compact"
-    const skeletonItems = Array.from({ length: 3 }).map((_, i) => ({ id: `rev-sk-${i}` }));
-    const isLoading = isPending || isError;
+    // Para mostrar, las mejor valoradas primero
+    const sorted = useMemo(() => data && [...data].sort((a, b) => b.stars - a.stars), [data]);
 
     return (
-        <Carrusel 
-            title="+15 millones de clientes por todo el mundo"
-            format="compact"
-            itemsList={isLoading ? (skeletonItems as any) : (reviewsList || [])}
-            ElementToRender={ReviewItem}
-            isLoading={isLoading} // Esta prop la lee el Carrusel que modificamos antes
+        <ReviewsShowcase
+            eyebrow="Opiniones"
+            title="Lo que dicen nuestros clientes"
+            subtitle="Más de 15 millones de clientes ya han dado una segunda vida a la tecnología."
+            reviews={sorted}
+            isLoading={isPending || (isError && !data)}
         />
     );
 }

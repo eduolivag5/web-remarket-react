@@ -8,7 +8,7 @@ export default function YouTubeEmbed() {
         <div className="relative w-full cursor-pointer" onClick={() => setPlay(true)}>
             {!play ? (
                 <div className="relative">
-                <img src="YoutubeEmbed.jpg" alt="Video preview" className="w-full rounded-lg" />
+                <img src="/YoutubeEmbed.jpg" alt="Vista previa del vídeo" width={1450} height={830} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl" />
                 <div className="absolute inset-0 flex items-center justify-center">
                     <div className="bg-black bg-opacity-50 rounded-full p-4">
                     <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">

@@ -1,99 +1,163 @@
-import { Phone, Tablet, Laptop, Home, User } from "lucide-react";
-import { NavLink, Link } from "react-router-dom";
-import { ToastProvider } from "@heroui/react";
+import { useCallback } from "react";
+import { Smartphone, Tablet, Laptop, Home, User, ShoppingBag, Search, LayoutGrid, Truck, ShieldCheck, RefreshCw } from "lucide-react";
+import { NavLink, Link, useNavigate, useSearchParams } from "react-router-dom";
+import SearchInput from "../catalog/SearchInput";
+import { useCart } from "../../lib/cart";
+import Toaster from "../ui/Toaster";
+
+const categories = [
+  { id: "1", name: "Móviles", icon: Smartphone },
+  { id: "2", name: "Tablets", icon: Tablet },
+  { id: "4", name: "Portátiles", icon: Laptop },
+];
+
+const secondaryLinks = [
+  { to: "/catalog?maxPrice=300&sort=price_asc", label: "Menos de 300 €" },
+  { to: "/catalog?status=4", label: "Estado Prémium" },
+  { to: "/end-fast-tech", label: "Sostenibilidad" },
+];
+
+const mobileItems = [
+  { id: "home", name: "Inicio", icon: Home, path: "/", end: true },
+  { id: "catalog", name: "Buscar", icon: Search, path: "/catalog", end: false },
+  ...categories.map((c) => ({ ...c, path: `/category/${c.id}`, end: false })),
+];
+
+const perks = [
+  { icon: Truck, text: "Envío gratis en 48-72 h" },
+  { icon: RefreshCw, text: "30 días de prueba" },
+  { icon: ShieldCheck, text: "24 meses de garantía" },
+];
+
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors duration-150 ${
+    isActive ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+  }`;
 
 export default function NavbarComponent() {
-  const categories = [
-    { id: "1", name: "Móviles", icon: <Phone size={16} /> },
-    { id: "2", name: "Tablets", icon: <Tablet size={16} /> },
-    { id: "4", name: "Portátiles", icon: <Laptop size={16} /> },
-  ];
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { count } = useCart();
 
-  const menuItems = [
-    { id: "0", name: "Inicio", icon: <Home size={20} />, path: "/" },
-    ...categories.map((c) => ({ ...c, path: `/category/${c.id}` })),
-    { id: "profile", name: "Perfil", icon: <User size={20} />, path: "/profile" }
-  ];
+  const onSearch = useCallback((value: string | undefined) => {
+    navigate(value ? `/catalog?search=${encodeURIComponent(value)}` : "/catalog");
+  }, [navigate]);
 
   return (
     <>
-      <ToastProvider placement="top-right" />
+      <Toaster />
 
-      {/* --- NAVBAR SUPERIOR (Escritorio y Tablet) --- */}
-      <header className="hidden md:flex fixed top-0 left-0 right-0 h-20 bg-white/80 backdrop-blur-xl border-b border-gray-100/80 z-[100] items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.02)] [transform:translateZ(0)]">
-        <div className="w-full max-w-7xl px-8 flex items-center justify-between">
-          
-          {/* Logo */}
-          <NavLink to="/" className="flex items-center gap-2 group [will-change:transform]">
-            <img src="/Logo.svg" className="h-7 transition-transform duration-300 ease-out group-hover:scale-105" alt="ReMarket Logo" />
-          </NavLink>
+      {/* Franja de ventajas (no fija) */}
+      <div className="bg-gray-900 text-white">
+        <div className="page-container no-scrollbar flex h-9 items-center justify-center gap-8 overflow-x-auto text-xs font-medium">
+          {perks.map(({ icon: Icon, text }, i) => (
+            <span key={text} className={`shrink-0 items-center gap-1.5 ${i === 0 ? "flex" : "hidden sm:flex"}`}>
+              <Icon size={14} className="text-brand" />
+              {text}
+            </span>
+          ))}
+        </div>
+      </div>
 
-          {/* Navegación Central */}
-          <nav className="flex items-center gap-2 bg-gray-100/60 p-1.5 rounded-full border border-gray-200/50 backdrop-blur-md">
-            {categories.map((cat) => (
-              <NavLink
-                key={cat.id}
-                to={`/category/${cat.id}`}
-                className={({ isActive }) => 
-                  `flex items-center gap-2 px-5 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all duration-300 ease-out [will-change:transform,background-color] ${
-                    isActive 
-                      ? "bg-white text-emerald-600 shadow-sm shadow-black/5 scale-[1.02]" 
-                      : "text-gray-500 hover:text-gray-900 hover:bg-white/50"
-                  }`
-                }
-              >
-                {cat.icon}
-                <span>{cat.name}</span>
-              </NavLink>
-            ))}
-          </nav>
+      {/* Cabecera: sticky y opaca (sin backdrop-blur, que es costoso al hacer scroll) */}
+      <header className="sticky top-0 z-50 border-b border-gray-200/80 bg-white">
+        <div className="page-container flex h-16 items-center gap-4 md:gap-8">
+          <Link to="/" className="shrink-0" aria-label="ReMarket, ir al inicio">
+            <img src="/Logo.svg" className="h-6 md:h-7" alt="ReMarket" width={120} height={28} />
+          </Link>
 
-          {/* Acciones */}
-          <div className="flex items-center gap-3">
-            <Link 
-              to="/profile" 
-              className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 hover:bg-emerald-50/60 text-gray-700 hover:text-emerald-700 rounded-full border border-gray-200/60 transition-all duration-300 ease-out text-xs font-bold shadow-sm [will-change:background-color]"
-              title="Mi perfil"
+          <SearchInput
+            value={params.get("search") ?? ""}
+            onSearch={onSearch}
+            className="hidden max-w-xl flex-1 md:block"
+          />
+
+          <div className="ml-auto flex items-center gap-2">
+            <Link
+              to="/cart"
+              className="btn-icon relative"
+              aria-label={count > 0 ? `Cesta, ${count} ${count === 1 ? "producto" : "productos"}` : "Cesta"}
             >
-              <User size={16} />
-              <span>Mi Cuenta</span>
+              <ShoppingBag size={18} />
+              {count > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-gray-900 ring-2 ring-white"
+                >
+                  {count > 9 ? "9+" : count}
+                </span>
+              )}
+            </Link>
+            <Link
+              to="/profile"
+              className="hidden items-center gap-2 rounded-full border border-gray-200 bg-white py-2 pl-2 pr-4 text-sm font-semibold text-gray-700 transition-colors duration-150 hover:bg-gray-50 md:flex"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100">
+                <User size={14} />
+              </span>
+              Mi cuenta
+            </Link>
+            {/* En móvil, la cuenta va aquí: la barra inferior queda para navegar */}
+            <Link to="/profile" className="btn-icon md:hidden" aria-label="Mi cuenta">
+              <User size={18} />
             </Link>
           </div>
-
         </div>
+
+        {/* Segunda fila: categorías y accesos rápidos (en móvil ya están en la barra inferior) */}
+        <nav className="hidden border-t border-gray-100 md:block" aria-label="Categorías">
+          <div className="page-container no-scrollbar flex h-12 items-center gap-1 overflow-x-auto">
+            <NavLink to="/catalog" end className={navLinkClass}>
+              <LayoutGrid size={15} /> Todo
+            </NavLink>
+            {categories.map(({ id, name, icon: Icon }) => (
+              <NavLink key={id} to={`/category/${id}`} className={navLinkClass}>
+                <Icon size={15} /> {name}
+              </NavLink>
+            ))}
+            <span className="mx-2 h-5 w-px shrink-0 bg-gray-200" aria-hidden="true" />
+            {secondaryLinks.map(({ to, label }) => (
+              <Link key={label} to={to} className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-gray-500 transition-colors duration-150 hover:text-gray-900">
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
       </header>
 
-      {/* --- MOBILE BOTTOM BAR (Isla Flotante) --- */}
-      <div className="fixed bottom-6 left-0 right-0 z-[200] flex justify-center px-4 md:hidden [transform:translateZ(0)]">
-        <nav className="flex items-center justify-around w-full max-w-[400px] h-[72px] bg-white/90 backdrop-blur-2xl rounded-full border border-white/50 shadow-[0_15px_35px_rgba(0,0,0,0.08)] px-2 [transform:translateZ(0)]">
-          {menuItems.map((item) => (
+      {/* Barra inferior (móvil) */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        aria-label="Navegación principal"
+      >
+        <div className="mx-auto flex h-16 max-w-md items-stretch justify-around px-2">
+          {mobileItems.map(({ id, name, icon: Icon, path, end }) => (
             <NavLink
-              key={item.id}
-              to={item.path}
-              className="relative flex items-center justify-center w-14 h-12"
+              key={id}
+              to={path}
+              end={end}
+              className={({ isActive }) =>
+                `flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors duration-150 ${
+                  isActive ? "text-gray-900" : "text-gray-400 active:text-gray-600"
+                }`
+              }
             >
-              {({ isActive }: { isActive: boolean }) => (
-                <div className="relative flex flex-col items-center justify-center w-full h-full gap-0.5">
-                  {/* Fondo activo con renderizado acelerado */}
-                  <div className={`absolute inset-0 rounded-2xl transition-all duration-300 ease-out [will-change:transform,opacity] ${
-                    isActive ? "bg-emerald-100/70 scale-100 opacity-100 shadow-sm" : "scale-50 opacity-0 pointer-events-none"
-                  }`} />
-                  
-                  <div className={`relative z-10 transition-all duration-300 ease-out [will-change:transform,color] ${isActive ? "text-emerald-700 scale-110 -translate-y-0.5" : "text-gray-400"}`}>
-                    {item.icon}
-                  </div>
-                  
-                  <span className={`relative z-10 text-[9px] font-bold uppercase tracking-tight transition-colors duration-300 ease-out ${
-                    isActive ? "text-emerald-900 font-extrabold" : "text-gray-400"
-                  }`}>
-                    {item.name}
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150 ${
+                      isActive ? "bg-brand" : ""
+                    }`}
+                  >
+                    <Icon size={20} strokeWidth={isActive ? 2.25 : 2} />
                   </span>
-                </div>
+                  {name}
+                </>
               )}
             </NavLink>
           ))}
-        </nav>
-      </div>
+        </div>
+      </nav>
     </>
   );
 }

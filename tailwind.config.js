@@ -1,16 +1,19 @@
 /** @type {import('tailwindcss').Config} */
-const {heroui} = require("@heroui/react");
 
 export default {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
-    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
   	extend: {
 		fontFamily: {
-			'dm-serif': ['DM Serif Display', 'serif'],
+			sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+			'dm-serif': ['"DM Serif Display"', 'Georgia', 'serif'],
+		},
+		boxShadow: {
+			card: '0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06)',
+			'card-hover': '0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 12px 24px -6px rgba(16, 24, 40, 0.10)',
 		},
   		scrollBehavior: {
   			smooth: 'smooth'
@@ -21,6 +24,12 @@ export default {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+			// Color de marca (lima de Back Market): siempre con texto oscuro encima
+			brand: {
+				DEFAULT: '#e3f77e',
+				soft: '#f4fcd2',
+				strong: '#d2ec4a',
+			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
@@ -87,6 +96,6 @@ export default {
   	}
   },
   darkMode: ["class"],
-  plugins: [heroui(), require("tailwindcss-animate")],
+  plugins: [require("tailwindcss-animate")],
 }
 

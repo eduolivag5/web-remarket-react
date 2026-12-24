@@ -1,21 +1,18 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BatteryOption, Product } from "../types";
-import { getAllSalesStatus } from "../api";
+import { salesStatusQuery } from "../api/queries";
 import { BatteryOptionsList, batteryPrices } from "../data";
 
 export function useProductConfigurator(item: Product) {
-    const { data: salesStatus } = useQuery({
-        queryKey: ['sales-status-list'],
-        queryFn: getAllSalesStatus
-    });
+    const { data: salesStatus } = useQuery(salesStatusQuery);
 
     const sortedItemPrices = useMemo(() => {
-        return [...item.prices].sort((a, b) => {
-            const orderA = salesStatus?.find(s => s.estado === a.status)?.order ?? Infinity;
-            const orderB = salesStatus?.find(s => s.estado === b.status)?.order ?? Infinity;
-            return orderA - orderB;
-        });
+        // Mapa estado -> orden para no recorrer la lista en cada comparación
+        const orderByStatus = new Map(salesStatus?.map(s => [s.estado, s.order]));
+        return [...item.prices].sort((a, b) =>
+            (orderByStatus.get(a.status) ?? Infinity) - (orderByStatus.get(b.status) ?? Infinity)
+        );
     }, [item.prices, salesStatus]);
 
     const [selectedStatus, setSelectedStatus] = useState<string>(sortedItemPrices[0]?.status || '');

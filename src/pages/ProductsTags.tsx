@@ -1,74 +1,65 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getProductsFiltered } from '../api';
+import { categoryQuery } from '../api/queries';
 import WhyToBuy from '../components/WhyToBuy';
-import ProductsGrid from '../components/ProductsGrid';
 import SellConditions from '../components/SellConditions';
-import { useEffect } from 'react';
-import { Skeleton } from '@heroui/react'; // Asegúrate de importar Skeleton
+import { Crumb } from '../components/PageHeader';
+import ResponsiveBanner from '../components/ResponsiveBanner';
+import ProductBrowser from '../components/catalog/ProductBrowser';
+import CategoryHero from '../components/catalog/CategoryHero';
+import BuyingGuide from '../components/BuyingGuide';
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default function ProductsTags() {
     const { id, tags } = useParams();
 
-    // Extraemos isPending e isError para manejar el estado visual
-    const { data: productsList, isPending, isError } = useQuery({
-        queryKey: [`products-list-${tags?.toLowerCase()}`],
-        queryFn: () => getProductsFiltered(id, tags?.toLowerCase()),
-        retry: 1 // Reintento rápido en caso de fallo
-    });
+    // Solo para las migas de pan; normalmente ya está en caché
+    const { data: categoryInfo } = useQuery(categoryQuery(id));
+
+    const label = tags ? capitalize(tags) : "Productos";
 
     useEffect(() => {
-        if (tags) {
-            document.title = `${tags} reacondicionados | BackMarket`;
-        }        
-    }, [tags]);
+        document.title = `${label} reacondicionados | ReMarket`;
+    }, [label]);
 
-    // Consolidamos el estado de carga/error
-    const isLoading = isPending || isError;
+    // Categoría y etiqueta fijas; el resto de filtros los elige el usuario
+    const fixed = useMemo(() => ({ category: id, tags }), [id, tags]);
+
+    const crumbs: Crumb[] = [{ label: "Inicio", to: "/" }];
+    if (id) crumbs.push({ label: categoryInfo?.name ?? "Categoría", to: `/category/${id}` });
+    crumbs.push({ label });
 
     return (
-        <div className='space-y-8'>
-            <SellConditions />
-
-            <div>
-                {/* Si no hay tags (raro por el router, pero posible), mostramos un esqueleto de título */}
-                {!tags ? (
-                    <Skeleton className="w-2/3 h-12 rounded-lg mb-4" />
-                ) : (
-                    <h1 className='font-medium font-dm-serif text-4xl md:text-5xl'>
-                        {tags} reacondicionados
-                    </h1>
-                )}
-                
-                <p className='text-sm mt-2'>
-                    Según un estudio reciente, los {tags || 'dispositivos'} reacondicionados también pueden ser mucho más baratos y 
-                    fáciles de comprar: vienen con 2 años de garantía, 30 días de prueba, opción de pago a plazos y 
-                    los recibes en menos de 3 días.
-                </p>
+        <div className="space-y-12 md:space-y-16">
+            <div className="space-y-4">
+                <CategoryHero
+                    crumbs={crumbs}
+                    title={`${label} reacondicionados`}
+                    description={
+                        <>
+                            Los {tags || 'dispositivos'} reacondicionados son más baratos y fáciles de comprar: vienen con
+                            2 años de garantía, 30 días de prueba, opción de pago a plazos y los recibes en menos de 3 días.
+                        </>
+                    }
+                />
+                <SellConditions />
             </div>
 
-            {/* Banner publicitario */}
-            <div>
-                <Link to="/end-fast-tech">
-                    <img 
-                        src='/EarthMonth_PLP_Banners_Desktop_ES.jpg' 
-                        className='hidden md:block rounded-lg transition-shadow duration-300 hover:shadow-xl cursor-pointer' 
-                        alt="Banner promocional"
-                    />
-                    <img
-                        src='/EarthMonth_PLP_Banners_CardDesktop_ES.jpg'
-                        className='md:hidden rounded-lg transition-shadow duration-300 hover:shadow-xl cursor-pointer' 
-                        alt="Banner promocional móvil"
-                    />
-                </Link> 
-            </div> 
+            <ProductBrowser key={`${id}-${tags}`} fixed={fixed} showCategoryFilter={!id} />
 
-            <ProductsGrid 
-                productsList={productsList} 
-                isLoading={isLoading} 
+            <ResponsiveBanner
+                to="/end-fast-tech"
+                alt="Mes de la Tierra: tecnología reacondicionada"
+                mobile={{ src: "/EarthMonth_PLP_Banners_CardDesktop_ES.jpg", width: 524, height: 716 }}
+                desktop={{ src: "/EarthMonth_PLP_Banners_Desktop_ES.jpg", width: 1700, height: 440 }}
             />
 
-            <WhyToBuy />
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+                <WhyToBuy />
+                <BuyingGuide categoryName={categoryInfo?.name} />
+            </div>
         </div>
     );
 }

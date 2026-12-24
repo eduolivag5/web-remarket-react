@@ -1,97 +1,113 @@
 import { Link } from "react-router-dom";
-import { FaTwitter, FaFacebook, FaLinkedinIn, FaInstagram } from 'react-icons/fa';
+import { Twitter, Facebook, Linkedin, Instagram } from "lucide-react";
 import React from "react";
 
 interface SocialNetwork {
-    icon: React.ElementType,
-    link: string
+    icon: React.ElementType;
+    label: string;
+    link: string;
 }
 
 const socialNetworkList: SocialNetwork[] = [
-    {icon: FaTwitter, link: "https://www.twitter.com/back_market_es"},
-    {icon: FaFacebook, link: "https://www.facebook.com/Back-Market-Espa%C3%B1a-196051144097157"},
-    {icon: FaInstagram, link: "https://www.instagram.com/backmarket_es"},
-    {icon: FaLinkedinIn, link: "https://es.linkedin.com/company/back-market"}
-]
+    { icon: Twitter, label: "Twitter", link: "https://www.twitter.com/back_market_es" },
+    { icon: Facebook, label: "Facebook", link: "https://www.facebook.com/Back-Market-Espa%C3%B1a-196051144097157" },
+    { icon: Instagram, label: "Instagram", link: "https://www.instagram.com/backmarket_es" },
+    { icon: Linkedin, label: "LinkedIn", link: "https://es.linkedin.com/company/back-market" },
+];
 
-const servicesList = ["Garantía comercial", "Seguros", "Renove", "Descuento estudiantes", "Pago 100% seguro"]
-const paymentsMethodsList = ["visa", "mastercard", "amex", "oney", "paypal", "apple_pay", "google_pay"]
+const servicesList = ["Garantía comercial", "Seguros", "Renove", "Descuento estudiantes", "Pago 100% seguro"];
+const paymentsMethodsList = ["visa", "mastercard", "amex", "oney", "paypal", "apple_pay", "google_pay"];
+const buyingGuidesList = ["Guías de compra", "Comparar productos", "Ideas de regalos"];
 
-const buyingGuidesList = ["Guías de compra", "Comparar productos", "Ideas de regalos"]
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <div className="space-y-4">
+            <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
+            <div className="flex flex-col gap-2.5 text-sm text-gray-500">{children}</div>
+        </div>
+    );
+}
+
+const linkClass = "w-fit transition-colors duration-150 hover:text-gray-900";
 
 export default function Footer() {
     return (
-        <div className="max-w-6xl mx-auto">
-            <div className="md:grid md:grid-cols-4 space-y-6 md:space-y-0">
-                <div id="about-back-market" className="col-span-1 space-y-4">
-                    <h1 className="text-lg font-bold">Sobre Back Market</h1>
-                    <div className="flex flex-col space-y-1 text-sm">
-                        <Link to="/quienes-somos">¿Quiénes somos?</Link>
-                        <a href="https://es.trustpilot.com/review/www.backmarket.es"
-                            target="_blank" rel="noopener noreferrer">Trustpilot</a>
-                        <div id="social-media" className="flex flex-wrap gap-2">
+        <footer className="border-t border-gray-200/80 bg-white pb-24 pt-14 md:pb-10">
+            <div className="page-container">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+                    <FooterColumn title="Sobre ReMarket">
+                        <Link to="/end-fast-tech" className={linkClass}>¿Quiénes somos?</Link>
+                        <a
+                            href="https://es.trustpilot.com/review/www.backmarket.es"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={linkClass}
+                        >
+                            Trustpilot
+                        </a>
+                        <div className="flex gap-2 pt-1">
                             {socialNetworkList.map((net) => (
                                 <a
                                     key={net.link}
                                     href={net.link}
-                                    className="p-2 rounded-full bg-gray-500 text-white"
+                                    aria-label={net.label}
+                                    className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors duration-150 hover:bg-gray-900 hover:text-white"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    <net.icon />
+                                    <net.icon size={15} />
                                 </a>
                             ))}
                         </div>
-                    </div>                    
+                    </FooterColumn>
+
+                    <FooterColumn title="Servicios">
+                        {servicesList.map((service) => <span key={service}>{service}</span>)}
+                    </FooterColumn>
+
+                    <FooterColumn title="Guías de compra">
+                        {buyingGuidesList.map((guide) => <span key={guide}>{guide}</span>)}
+                    </FooterColumn>
+
+                    <FooterColumn title="Condiciones legales">
+                        <Link to="/terms-of-use" className={linkClass}>Condiciones generales de uso</Link>
+                        <Link to="/legal-mentions" className={linkClass}>Aviso legal</Link>
+                    </FooterColumn>
                 </div>
-                <div id="services" className="col-span-1 space-y-4">
-                    <h1 className="text-lg font-bold">Servicios</h1>
-                    <div className="flex flex-col space-y-1 text-sm">
-                        {servicesList.map((service) => <p key={service}>{service}</p>)}
-                        <div className="flex flex-wrap items-center gap-2">
-                            {paymentsMethodsList.map((method) => 
-                                <img key={method} src={`/payments/${method}.svg`} className="h-5" />
-                            )}
-                        </div>                        
-                    </div>
+
+                <div className="mt-12 flex flex-wrap items-center gap-2">
+                    {paymentsMethodsList.map((method) => (
+                        <img
+                            key={method}
+                            src={`/payments/${method}.svg`}
+                            alt={method.replace("_", " ")}
+                            className="h-6"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    ))}
                 </div>
-                <div id="buying-guides" className="col-span-1 space-y-4">
-                    <h1 className="text-lg font-bold">Guías de compra</h1>
-                    <div className="flex flex-col space-y-1 text-sm">
-                        {buyingGuidesList.map((guide) => <p key={guide}>{guide}</p>)}
-                    </div>
-                </div>
-                <div id="legal-conditions" className="col-span-1 space-y-4">
-                    <h1 className="text-lg font-bold">Condiciones legales</h1>
-                    <div className="flex flex-col space-y-1 text-sm">
-                        <Link to="terms-of-use">Condiciones generales de uso</Link>
-                        <Link to="legal-mentions">Aviso Legal</Link>
+
+                <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-gray-100 pt-8 text-sm text-gray-500 md:flex-row">
+                    <span>© {new Date().getFullYear()} ReMarket</span>
+                    <div className="flex items-center gap-2">
+                        <a
+                            href="https://app.backmarket.com/Mlqg/h4q0hjmn?&af_ad=es&af_adset=footer"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <img src="/google-play.svg" alt="Disponible en Google Play" className="h-10" loading="lazy" decoding="async" />
+                        </a>
+                        <a
+                            href="https://app.backmarket.com/Mlqg/3yvv1eit?&af_ad=es&af_adset=footer"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <img src="/apple-store.svg" alt="Descargar en App Store" className="h-10" loading="lazy" decoding="async" />
+                        </a>
                     </div>
                 </div>
             </div>
-
-            <hr className="my-6" />
-
-            <div className="flex flex-col md:flex-row gap-2 items-center justify-between">
-                © 2025 Back Market
-                <div className="flex items-center gap-2">
-                    <a
-                        href="https://app.backmarket.com/Mlqg/h4q0hjmn?&af_ad=es&af_adset=footer"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <img src="/google-play.svg" />
-                    </a>
-                    <a
-                        href="https://app.backmarket.com/Mlqg/3yvv1eit?&af_ad=es&af_adset=footer"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <img src="/apple-store.svg" alt="Apple Store" />
-                    </a>
-                </div>
-                   
-            </div>
-        </div>
-    )
+        </footer>
+    );
 }

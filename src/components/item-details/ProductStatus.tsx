@@ -1,7 +1,8 @@
-import { Gallery } from "../Gallery";
-import { Checkbox } from "../ui/checkbox";
-import { Product, StatusList } from "../../types";
 import { Dispatch, SetStateAction } from "react";
+import { Gallery } from "../Gallery";
+import { Product, StatusList } from "../../types";
+import { formatPrice, goToStep } from "../../lib/utils";
+import { ConfigStep, OptionCard } from "./ConfigStep";
 
 interface ProductStatusProps {
     salesStatus: StatusList
@@ -10,65 +11,41 @@ interface ProductStatusProps {
     setSelectedStatus: Dispatch<SetStateAction<string>>
 }
 
-export default function ProductStatus({salesStatus, sortedItemPrices, selectedStatus, setSelectedStatus} : ProductStatusProps) {
-    
-    const handleOptionClick = (status: string) => {
-        setSelectedStatus(status)
-        const target = document.getElementById("battery-options");
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth" });
-        }
-    }
-    
-    return (
-        <div id="product-status" className='md:grid md:grid-cols-3 items-center space-y-4 md:space-y-0 gap-10'>
-            <div className='col-span-1'>
-                <Gallery 
-                    image_urls={[
-                        {
-                            src: `/status/${selectedStatus.toLowerCase().replace(' ', '_')}_pantalla.avif`, 
-                            title: "Pantalla",
-                            tags: salesStatus.find((item) => item.estado === selectedStatus)?.screenTags
-                        }, 
-                        {
-                            src: `/status/${selectedStatus.toLowerCase().replace(' ', '_')}_carcasa.avif`,
-                            title: "Carcasa",
-                            tags: salesStatus.find((item) => item.estado === selectedStatus)?.caseTags
-                        }
-                    ]} 
-                />
-            </div>
+export default function ProductStatus({ salesStatus, sortedItemPrices, selectedStatus, setSelectedStatus }: ProductStatusProps) {
+    const statusInfo = salesStatus.find((item) => item.estado === selectedStatus);
+    const slug = selectedStatus.toLowerCase().replace(' ', '_');
 
-            <div className='md:col-span-2 md:px-20'>
-                <h1 className="text-xl font-medium mb-4">Selecciona la condición</h1>
-                <div className="grid md:grid-cols-2 gap-2">
-                    {sortedItemPrices.map((status) =>
-                        <div
-                            key={status.status}
-                            onClick={() => handleOptionClick(status.status)}
-                            className={`
-                                rounded-md text-sm font-medium transition-colors 
-                                focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring 
-                                disabled:pointer-events-none disabled:opacity-50
-                                px-4 cursor-pointer w-full py-4 text-left 
-                                flex items-center justify-start gap-4 md:gap-8
-                                ${selectedStatus.toLowerCase() === status.status.toLowerCase() 
-                                    ? 'bg-primary text-primary-foreground shadow hover:bg-primary/90' 
-                                    : 'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground'}
-                            `}
-                        >
-                            <Checkbox
-                                checked={selectedStatus.toLowerCase() === status.status.toLowerCase()}
-                                onClick={() => handleOptionClick(status.status)}
-                            />                         
-                            <div className="flex md:flex-col justify-between md:justify-normal w-full">
-                                <p className="font-bold leading-snug break-words">{status.status}</p>
-                                <p className="font-light shrink-0">{status.price.toFixed(2)} €</p>
-                            </div>
-                        </div>
-                    )}
-                </div>                
+    const handleSelect = (status: string) => {
+        setSelectedStatus(status);
+        goToStep("battery-options");
+    };
+
+    return (
+        <ConfigStep
+            id="product-status"
+            step={1}
+            title="Selecciona la condición"
+            visual={
+                <Gallery
+                    image_urls={[
+                        { src: `/status/${slug}_pantalla.avif`, title: "Pantalla", tags: statusInfo?.screenTags },
+                        { src: `/status/${slug}_carcasa.avif`, title: "Carcasa", tags: statusInfo?.caseTags },
+                    ]}
+                />
+            }
+        >
+            {statusInfo?.description && <p className="text-sm text-gray-500">{statusInfo.description}</p>}
+            <div role="radiogroup" aria-label="Condición" className="grid gap-2 sm:grid-cols-2">
+                {sortedItemPrices.map((status) => (
+                    <OptionCard
+                        key={status.status}
+                        selected={selectedStatus.toLowerCase() === status.status.toLowerCase()}
+                        onSelect={() => handleSelect(status.status)}
+                        label={status.status}
+                        aside={formatPrice(status.price)}
+                    />
+                ))}
             </div>
-        </div>
-    )
+        </ConfigStep>
+    );
 }

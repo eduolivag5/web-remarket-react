@@ -25,7 +25,7 @@ export default function ProductConfigurator({ item }: { item: Product }) {
     } = useProductConfigurator(item);
 
     return (
-        <div id="buy" className="py-20">
+        <div id="buy" className="divide-y divide-gray-200/80">
             {salesStatus && (
                 <ProductStatus
                     salesStatus={salesStatus}
@@ -41,14 +41,14 @@ export default function ProductConfigurator({ item }: { item: Product }) {
                 setSelectedBattery={setSelectedBattery}
                 batteryPrices={batteryPrices}
             />
-            
+
             <StorageOptions
                 storageOptionsList={item.storages}
                 selectedStorage={selectedStorage}
                 setSelectedStorage={setSelectedStorage}
                 storagePrices={storagePrices}
             />
-            
+
             <ColorsOptions
                 itemImages={item.images}
                 itemColors={item.colors}
@@ -57,15 +57,13 @@ export default function ProductConfigurator({ item }: { item: Product }) {
                 colorPrices={colorPrices}
             />
 
-            <hr />
-
             <PriceResult
                 item={item}
-                finalPrice={finalPrice} 
+                finalPrice={finalPrice}
                 selectedBattery={selectedBattery}
                 selectedColor={selectedColor}
                 selectedStatus={selectedStatus}
-                selectedStorage={selectedStorage}    
+                selectedStorage={selectedStorage}
             />
         </div>
     );

@@ -1,5 +1,5 @@
-import { Card, Chip, Image } from "@heroui/react";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "./ui/carousel";
+import { useEffect, useState } from "react";
+import { Carousel, CarouselApi, CarouselContent, CarouselItem } from "./ui/carousel";
 
 interface GalleryItemType {
     src: string;
@@ -9,52 +9,77 @@ interface GalleryItemType {
 
 interface GalleryProps {
     image_urls: GalleryItemType[]
+    /* Prioriza la primera imagen (cuando la galería es lo primero que se ve) */
+    priority?: boolean
 }
 
-export function Gallery({ image_urls }: GalleryProps) {
+export function Gallery({ image_urls, priority = false }: GalleryProps) {
+    const [api, setApi] = useState<CarouselApi>();
+    const [selected, setSelected] = useState(0);
+
+    // Sincroniza la miniatura activa con la diapositiva visible
+    useEffect(() => {
+        if (!api) return;
+        const onSelect = () => setSelected(api.selectedScrollSnap());
+        onSelect();
+        api.on("select", onSelect);
+        api.on("reInit", onSelect);
+        return () => {
+            api.off("select", onSelect);
+            api.off("reInit", onSelect);
+        };
+    }, [api]);
+
     return (
-        <Carousel>
-            <CarouselContent>
-                {Array.from({ length: image_urls.length }).map((_, index) => (
-                    <CarouselItem key={index}>
-                        <Card className="relative shadow-none border-none bg-gradient-to-b from-pink-400 to-orange-400">
-                            <Image
-                                alt={`Imagen de artículo ${index + 1}`}
-                                src={image_urls[index].src}
-                                className="w-full object-cover"
-                            />
-                            
-                            {(image_urls[index].tags || image_urls[index].title) && (
-                                <div className="absolute bottom-0 left-0 w-full p-4 z-10">
-                                    <p className="text-3xl font-extrabold mb-2 text-gray-100">{image_urls[index].title}</p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {image_urls[index].tags?.map((tag, tagIndex) => (
-                                            <Chip key={tagIndex} size="sm" variant="solid">
-                                            {tag}
-                                            </Chip>
-                                        ))}
+        <div className="space-y-3">
+            <Carousel setApi={setApi} className="overflow-hidden rounded-2xl bg-gray-50 ring-1 ring-inset ring-gray-200/60">
+                <CarouselContent className="ml-0">
+                    {image_urls.map((image, index) => (
+                        <CarouselItem key={`${image.src}-${index}`} className="pl-0">
+                            <div className="relative aspect-square">
+                                <img
+                                    src={image.src}
+                                    alt={image.title || `Imagen ${index + 1}`}
+                                    loading={priority && index === 0 ? "eager" : "lazy"}
+                                    fetchPriority={priority && index === 0 ? "high" : "auto"}
+                                    decoding="async"
+                                    className="h-full w-full object-contain p-6"
+                                />
+
+                                {(image.title || (image.tags && image.tags.length > 0)) && (
+                                    <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/60 to-transparent p-4">
+                                        {image.title && <p className="text-xl font-bold text-white">{image.title}</p>}
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {image.tags?.map((tag) => (
+                                                <span key={tag} className="badge bg-white/90 text-gray-800">{tag}</span>
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
-                        </Card>
-                    </CarouselItem>
-                ))}
-            </CarouselContent>
-            <div className="mt-2 flex gap-2 items-center justify-center">
-                <CarouselPrevious />
-                {image_urls.map((image, index) => (
-                    <Image
-                        key={`image-${image.title}-${index}`}
-                        radius="sm"
-                        alt={`Imagen de artículo ${index + 1}`}
-                        src={image.src}
-                        className="w-full object-cover border border-gray-300"
-                        height={40}
-                    />
-                ))}
-                <CarouselNext />
-            </div>
-            
-        </Carousel>
+                                )}
+                            </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+            </Carousel>
+
+            {image_urls.length > 1 && (
+                <div className="no-scrollbar flex gap-2 overflow-x-auto">
+                    {image_urls.map((image, index) => (
+                        <button
+                            key={`thumb-${image.src}-${index}`}
+                            type="button"
+                            onClick={() => api?.scrollTo(index)}
+                            aria-label={`Ver imagen ${index + 1}`}
+                            aria-current={selected === index}
+                            className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gray-50 ring-2 ring-inset transition-shadow duration-150 ${
+                                selected === index ? "ring-gray-900" : "ring-transparent hover:ring-gray-300"
+                            }`}
+                        >
+                            <img src={image.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5" />
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
     )
 }

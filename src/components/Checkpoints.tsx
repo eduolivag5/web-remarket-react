@@ -12,53 +12,35 @@ interface CheckpointItemType {
     name: string
 }
 
-const CheckpointItem = ({ item }: { item: CheckpointItemType }) => (
-    <div className="flex-1 flex flex-col items-center justify-center gap-1 text-gray-600">
-        <item.icon />
-        <p className="text-sm font-medium">{item.name}</p>
-    </div>
-);
-
 const checkpointsList: CheckpointItemType[] = [
-    {
-        icon: ButtonsIcon,
-        name: 'Botones'
-    },
-    {
-        icon: MemmoryCardsIcon,
-        name: 'Lector de SIM y/o tarjeta de memoria'
-    },
-    {
-        icon: DataIcon,
-        name: 'Eliminación de datos'
-    },
-    {
-        icon: BatteryIcon,
-        name: 'Cargadores y/o cables'
-    },
-    {
-        icon: UnlockIcon,
-        name: 'Desbloqueando'
-    },
-    {
-        icon: LocationIcon,
-        name: 'GPS y/o sistema de localización'
-    },
-    {
-        icon: CameraIcon,
-        name: 'Cámaras'
-    },
+    { icon: ButtonsIcon, name: 'Botones' },
+    { icon: MemmoryCardsIcon, name: 'Lector de SIM y tarjeta' },
+    { icon: DataIcon, name: 'Eliminación de datos' },
+    { icon: BatteryIcon, name: 'Cargadores y cables' },
+    { icon: UnlockIcon, name: 'Desbloqueo' },
+    { icon: LocationIcon, name: 'GPS y localización' },
+    { icon: CameraIcon, name: 'Cámaras' },
 ]
 
 export default function Checkpoints() {
     return (
-        <div className='text-center space-y-4'>
-            <h1 className='text-xl font-bold'>
-                Todos los dispositivos están reacondicionados por profesionales siguiendo 25 puntos de control
-            </h1>
-            <div className="flex items-start gap-8 overflow-x-scroll">
-                {checkpointsList.map((item) => <CheckpointItem key={item.name} item={item} />)}
+        <section className="card p-6 md:p-8">
+            <div className="mb-6 space-y-1.5 text-center">
+                <p className="eyebrow">Calidad verificada</p>
+                <h2 className="text-lg font-semibold text-gray-900 md:text-xl">
+                    Reacondicionado por profesionales siguiendo 25 puntos de control
+                </h2>
             </div>
-        </div>
+            <ul className="no-scrollbar -mx-2 flex gap-2 overflow-x-auto px-2 md:grid md:grid-cols-7 md:overflow-visible">
+                {checkpointsList.map((item) => (
+                    <li key={item.name} className="flex w-28 shrink-0 flex-col items-center gap-2 rounded-xl p-3 text-center text-gray-700 md:w-auto">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-50 [&_svg]:h-6 [&_svg]:w-6">
+                            <item.icon />
+                        </span>
+                        <span className="text-xs font-medium leading-snug">{item.name}</span>
+                    </li>
+                ))}
+            </ul>
+        </section>
     )
 }

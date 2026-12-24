@@ -1,51 +1,96 @@
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gallery } from "../components/Gallery";
 import Checkpoints from "../components/Checkpoints";
 import ProductPrice from "../components/item-details/ProductPrice";
-import { useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { getProductDetailsById } from "../api";
-import { useEffect } from "react";
 import ProductConfigurator from "../components/item-details/ProductConfigurator";
+import PageHeader from "../components/PageHeader";
+import { productDetailsQuery } from "../api/queries";
+import { MobileBuyBar, ProductReviews, ProductSpecs, SimilarProducts } from "../components/item-details/ProductExtras";
+import { CATEGORIES } from "../lib/product";
+import { recordProductView } from "../lib/account";
+import { Crumb } from "../components/PageHeader";
+
+function ItemDetailsSkeleton() {
+    return (
+        <div className="grid gap-8 md:grid-cols-12 md:gap-12" aria-busy="true" aria-label="Cargando producto">
+            <div className="aspect-square animate-pulse rounded-2xl bg-gray-200/60 md:col-span-6 lg:col-span-5" />
+            <div className="space-y-5 md:col-span-6 lg:col-span-7">
+                <div className="h-6 w-40 animate-pulse rounded-full bg-gray-200/70" />
+                <div className="h-9 w-3/4 animate-pulse rounded-xl bg-gray-200/70" />
+                <div className="h-44 animate-pulse rounded-2xl bg-gray-200/60" />
+                <div className="space-y-3">
+                    <div className="h-10 w-2/3 animate-pulse rounded-lg bg-gray-200/60" />
+                    <div className="h-10 w-1/2 animate-pulse rounded-lg bg-gray-200/60" />
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function ItemDetails() {
+    const { id } = useParams();
+    const queryClient = useQueryClient();
 
-    const { id } = useParams();    
-
-    const { data: item } = useQuery({
-        queryFn: () => getProductDetailsById(id),
-        queryKey: [`product-details-${id}`]
-    })
+    // Si venimos de una lista, el producto se pinta al instante con los datos cacheados
+    const { data: item, isError } = useQuery(productDetailsQuery(id, queryClient));
 
     useEffect(() => {
-        if (item) {
-            document.title = item.nameShort
-        }           
-    }, [item])
+        if (item) document.title = `${item.nameShort} reacondicionado | ReMarket`;
+    }, [item]);
 
-    if (item)
+    // Para "Vistos recientemente" en Mi cuenta: una vez por producto abierto
+    useEffect(() => {
+        if (item) recordProductView(item);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [item?.id]);
+
+    if (isError && !item) {
+        return (
+            <div className="card mx-auto max-w-md space-y-3 p-10 text-center">
+                <p className="text-lg font-semibold text-gray-900">No hemos encontrado este producto</p>
+                <p className="text-sm text-gray-500">Puede que ya no esté disponible.</p>
+                <Link to="/" className="btn-primary mt-2">Volver al inicio</Link>
+            </div>
+        );
+    }
+
+    if (!item) return <ItemDetailsSkeleton />;
+
+    const category = CATEGORIES.find(c => c.id === item.category);
+    const crumbs: Crumb[] = [{ label: "Inicio", to: "/" }];
+    if (category) crumbs.push({ label: category.name, to: `/category/${category.id}` });
+    crumbs.push({ label: item.nameShort });
+
     return (
-        <div>
-            <div className="mb-20 md:grid md:grid-cols-3 items-center gap-10">
-                <div className="col-span-1">
-                    <Gallery
-                        image_urls={
-                            item.images.map((src: string) => ({
-                                src,
-                                tags: [],
-                                title: ""
-                            })) || []
-                        }
-                    />
-                </div>
-                <div className="col-span-2 px-4 md:px-10">
-                    <ProductPrice item={item} />
+        <div className="space-y-12 md:space-y-16">
+            <div className="space-y-6">
+                <PageHeader crumbs={crumbs} />
+
+                <div className="grid items-start gap-8 md:grid-cols-12 md:gap-12">
+                    {/* En escritorio la galería acompaña al hacer scroll */}
+                    <div className="md:sticky md:top-32 md:col-span-6 lg:col-span-5">
+                        <Gallery priority image_urls={item.images.map((src) => ({ src, tags: [], title: "" }))} />
+                    </div>
+                    <div className="md:col-span-6 lg:col-span-7">
+                        <ProductPrice item={item} />
+                    </div>
                 </div>
             </div>
 
-            <Checkpoints />         
+            <Checkpoints />
 
-            <ProductConfigurator item={item} />
-            
+            <ProductSpecs item={item} />
+
+            {/* key: reinicia la configuración al cambiar de producto */}
+            <ProductConfigurator key={item.id} item={item} />
+
+            <ProductReviews item={item} />
+
+            <SimilarProducts item={item} />
+
+            <MobileBuyBar item={item} />
         </div>
-    )
+    );
 }

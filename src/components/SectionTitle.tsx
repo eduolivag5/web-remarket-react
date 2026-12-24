@@ -3,11 +3,12 @@ interface SectionTitleProps {
     subtitle?: string
 }
 
-export default function SectionTitle({ title, subtitle } : SectionTitleProps) {
+/* Titular centrado para cabeceras de página o secciones destacadas */
+export default function SectionTitle({ title, subtitle }: SectionTitleProps) {
     return (
-        <div className='mx-auto text-center space-y-2 md:space-y-4'>
-            <p className='font-medium font-dm-serif text-4xl md:text-5xl'>{title}</p>
-            <p className='font-medium mx-auto text-lg md:text-xl max-w-2xl'>{subtitle}</p>
+        <div className="mx-auto max-w-3xl space-y-3 text-center">
+            <h2 className="heading-display text-balance">{title}</h2>
+            {subtitle && <p className="mx-auto max-w-2xl text-base text-gray-500 md:text-lg">{subtitle}</p>}
         </div>
     )
 }

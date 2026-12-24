@@ -1,33 +1,52 @@
 import { Link } from "react-router-dom"
-import SectionTitle from "./SectionTitle"
+import { Search, TrendingUp } from "lucide-react"
 
-const trendingSearches = [
-    {
-        title: "iPhone", 
-        imageSrc: "https://www.backmarket.es/cdn-cgi/image/format%3Dauto%2Cquality%3D75%2Cwidth%3D1920/https://images.ctfassets.net/mmeshd7gafk1/1bRy70V8KNknn628bf14h8/705c15a1ba47975f4844b2c3a03ef876/Phone_HP_Category_Smartphone_desktop.jpg"
-    },
-    {
-        title: "MacBook",
-        imageSrc: "https://www.backmarket.es/cdn-cgi/image/format%3Dauto%2Cquality%3D75%2Cwidth%3D1920/https://images.ctfassets.net/mmeshd7gafk1/5GjoGJCqWVngJRShjjG7a/7512922aa0bd54c31753861b48a320ba/HP_Category_Laptop_desktop.jpg",
-    },
-    {
-        title: "iPad",
-        imageSrc: "https://www.backmarket.es/cdn-cgi/image/format%3Dauto%2Cquality%3D75%2Cwidth%3D1920/https://images.ctfassets.net/mmeshd7gafk1/jW258Um5YCpwOTHNgEokq/2b58f314b180705969b3193bb3dda90e/Phone_HP_Category_Tablet_desktop.jpg"
-    }
+const popular = ["iPhone", "Galaxy", "iPad", "MacBook", "Pixel", "Xiaomi", "Surface", "Galaxy Tab"]
+
+const brands = [
+    { name: "Apple", to: "/products/apple" },
+    { name: "Samsung", to: "/products/samsung" },
+    { name: "Google", to: "/products/google" },
+    { name: "Xiaomi", to: "/catalog?search=xiaomi" },
+    { name: "Microsoft", to: "/catalog?search=surface" },
+    { name: "Huawei", to: "/catalog?search=huawei" },
 ]
 
+/* Búsquedas populares y marcas: accesos directos compactos */
 export default function TrendingSearches() {
     return (
-        <div className="space-y-2">
-            <SectionTitle title='Compra los "más buscados"' />
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {trendingSearches.map((item) => (
-                    <Link key={item.title} to={`/products/${item.title}`} className="space-y-1">
-                        <img src={item.imageSrc} className="rounded-xl object-cover transition-shadow duration-300 hover:shadow-lg cursor-pointer" />
-                        <p className="px-1 font-bold text-lg">{item.title}</p>
-                    </Link>
-                ))}
-            </div>            
-        </div>
+        <section className="card grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-10 md:p-8">
+            <div className="space-y-3">
+                <p className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                    <TrendingUp size={16} className="text-gray-900" /> Lo más buscado
+                </p>
+                <div className="flex flex-wrap gap-2">
+                    {popular.map((term) => (
+                        <Link
+                            key={term}
+                            to={`/catalog?search=${encodeURIComponent(term)}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 px-3.5 py-2 text-sm font-medium text-gray-700 transition-colors duration-150 hover:border-gray-900 hover:text-gray-900"
+                        >
+                            <Search size={13} className="text-gray-400" /> {term}
+                        </Link>
+                    ))}
+                </div>
+            </div>
+
+            <div className="space-y-3">
+                <p className="text-sm font-semibold text-gray-900">Marcas populares</p>
+                <div className="grid grid-cols-3 gap-2">
+                    {brands.map((b) => (
+                        <Link
+                            key={b.name}
+                            to={b.to}
+                            className="flex h-12 items-center justify-center rounded-xl bg-gray-50 px-4 text-sm font-bold tracking-tight text-gray-700 transition-colors duration-150 hover:bg-gray-900 hover:text-white"
+                        >
+                            {b.name}
+                        </Link>
+                    ))}
+                </div>
+            </div>
+        </section>
     )
 }

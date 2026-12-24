@@ -1,94 +1,86 @@
-import { Link } from 'react-router-dom'
-import { HeartIcon } from "@heroicons/react/24/outline";
-import { Button, Chip } from "@heroui/react";
+import { useMemo } from 'react';
+import { Heart } from 'lucide-react';
 import { InfoItem } from '../InfoItem';
 import ShippingIcon from '../../icons/Shipping';
 import GarantiaIcon from '../../icons/Garantia';
 import VerificationIcon from '../../icons/Verification';
 import { Product } from '../../types';
+import { formatPrice } from '../../lib/utils';
 
-export default function ProductPrice({ item } : {item: Product}) {
+const dateOptions: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 
-    const lowPrice = item.prices.sort((a, b) => a.price > b.price ? 1 : -1)[0].price;
-    const highPrice = item.prices.sort((a, b) => a.price < b.price ? 1 : -1)[0].price;
+export default function ProductPrice({ item }: { item: Product }) {
+    // Antes se usaba item.prices.sort(), que modificaba los datos de la caché de React Query
+    const { lowPrice, highPrice } = useMemo(() => {
+        const values = item.prices.map(p => p.price);
+        return { lowPrice: Math.min(...values), highPrice: Math.max(...values) };
+    }, [item.prices]);
+
+    const savings = highPrice - lowPrice;
 
     const today = new Date();
-    const tomorrow = new Date(today); 
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    const inTwoDays = new Date(today);
+    inTwoDays.setDate(today.getDate() + 2);
 
-    const dateOptions: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' };
+    const scrollToBuy = () => document.getElementById("buy")?.scrollIntoView({ behavior: "smooth" });
 
     return (
-        <div className='space-y-4'>
-            <Chip 
-                color="success" 
-                startContent={<img src="/butterfly.svg" className="w-5 h-5" />} 
-                endContent={<Link to="#eco" className="underline font-semibold">Más sostenible que nuevo</Link>} 
-                variant="flat"
-                className="hidden md:flex px-4"
-            />
-            <p className="text-3xl font-semibold">
-                {item.name}
-            </p>
+        <div className="space-y-6">
+            <div className="space-y-3">
+                <span className="badge-brand">
+                    <img src="/butterfly.svg" className="h-3.5 w-3.5" alt="" />
+                    Más sostenible que nuevo
+                </span>
+                <h1 className="text-2xl font-bold leading-tight tracking-tight text-gray-900 md:text-3xl">{item.name}</h1>
+            </div>
 
-            <div className="flex flex-col md:flex-row gap-4">
-                <div id={`price-${item.id}`} className="md:flex-1">
-                    <p className="text-2xl font-bold">
-                        {lowPrice.toFixed(2)} €
-                    </p>
-                    <div id={`disccount-${item.id}`} className="flex gap-2 items-center justify-between">
-                        <span className="font-medium text-xs md:text-sm line-through">
-                            {highPrice.toFixed(2)} € nuevo
-                        </span>
-                        <Chip color="success"variant="flat">
-                            <p className="text-xs md:text-sm font-bold">
-                                Ahorra {(highPrice - lowPrice).toFixed(2)} €
-                            </p>
-                        </Chip>
+            <div className="card space-y-5 p-5 md:p-6">
+                <div className="space-y-1">
+                    <p className="text-sm text-gray-500">Desde</p>
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className="text-3xl font-bold tabular-nums text-gray-900">{formatPrice(lowPrice)}</span>
+                        {savings > 0 && (
+                            <>
+                                <span className="text-sm tabular-nums text-gray-400 line-through">{formatPrice(highPrice)} nuevo</span>
+                                <span className="badge-brand">Ahorra {formatPrice(savings)}</span>
+                            </>
+                        )}
                     </div>
-                    <p className="text-xs">IVA incluido*</p>
+                    <p className="text-xs text-gray-400">IVA incluido</p>
                 </div>
 
-                <div className="flex items-center gap-2 flex-1">
-                    <Button
-                        color="primary"
-                        radius="sm"
-                        size="lg"
-                        className="w-full border border-foreground font-bold"
-                        onPress={() => {
-                            const target = document.getElementById("buy");
-                            if (target) {
-                            target.scrollIntoView({ behavior: "smooth" });
-                            }
-                        }}
-                    >
-                        Comprar
-                    </Button>
-                    <Button isIconOnly color="secondary" radius="sm" className="hidden md:block p-2 border border-foreground">
-                        <HeartIcon />
-                    </Button>
+                {/* Precio por estado: de un vistazo, sin bajar al configurador */}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[...item.prices].sort((a, b) => a.price - b.price).map((p) => (
+                        <button
+                            key={p.status}
+                            onClick={scrollToBuy}
+                            className="rounded-xl border border-gray-200 px-3 py-2.5 text-left transition-colors duration-150 hover:border-gray-900"
+                        >
+                            <span className="block text-xs text-gray-500">{p.status}</span>
+                            <span className="block font-semibold tabular-nums text-gray-900">{formatPrice(p.price)}</span>
+                        </button>
+                    ))}
+                </div>
+
+                <div className="flex gap-2">
+                    <button onClick={scrollToBuy} className="btn-primary flex-1 py-3.5 text-base">
+                        Elegir configuración
+                    </button>
+                    <button className="btn-icon h-[52px] w-[52px] rounded-xl" aria-label="Añadir a favoritos">
+                        <Heart size={20} />
+                    </button>
                 </div>
             </div>
 
-            <hr />
-
-            <div className="space-y-2">
+            <div className="space-y-4">
                 <InfoItem
                     Icon={ShippingIcon}
-                    title={`Envío gratuito hoy ${today.toLocaleString('es-ES', dateOptions)}.`}
-                    subtitle={`Envío rápido entre el ${today.toLocaleString('es-ES', dateOptions)} 
-                        y el ${tomorrow.toLocaleString('es-ES', dateOptions)} desde 5,00 €.`
-                    }
+                    title="Envío gratuito"
+                    subtitle={`Recíbelo entre el ${today.toLocaleDateString('es-ES', dateOptions)} y el ${inTwoDays.toLocaleDateString('es-ES', dateOptions)}.`}
                 />
-                <InfoItem
-                    Icon={GarantiaIcon}
-                    title="30 días de prueba"
-                    subtitle="24 meses de garantía"
-                />
-                <InfoItem
-                    Icon={VerificationIcon}
-                    title="Reacondicionado por expertos"
-                />
+                <InfoItem Icon={GarantiaIcon} title="30 días de prueba" subtitle="24 meses de garantía comercial" />
+                <InfoItem Icon={VerificationIcon} title="Reacondicionado por expertos" subtitle="Más de 25 puntos de control" />
             </div>
         </div>
     )

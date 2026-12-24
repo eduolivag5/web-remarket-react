@@ -3,83 +3,236 @@
 @tailwind utilities;
 
 :root {
-  font-family: "DM Sans", sans-serif;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
   font-style: normal;
-  background-color: #f4f5f6;
-}
-
-html, body {
-  background-color: #f4f5f6
+  background-color: #f8f9fc;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --foreground: 222 22% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 222 22% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
+    --popover-foreground: 222 22% 11%;
     --primary: 0 0% 9%;
     --primary-foreground: 0 0% 98%;
     --secondary: 0 0% 96.1%;
     --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
     --accent: 0 0% 96.1%;
     --accent-foreground: 0 0% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 160 84% 39%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
   }
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
+
+  html {
+    /* Los anclajes no quedan tapados por la cabecera fija (en móvil solo tiene una fila) */
+    scroll-padding-top: 5rem;
+    /* Desplazamiento suave en anclas y enlaces internos (se desactiva con "reducir movimiento") */
+    scroll-behavior: smooth;
+    /* Reserva siempre el hueco de la barra de scroll: el contenido no se mueve en horizontal
+       al pasar de una página corta a una larga ni al bloquear el scroll con un panel abierto */
+    scrollbar-gutter: stable;
+  }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 8.5rem;
+    }
+  }
+
+  /*
+   * Safari en iOS hace zoom al enfocar un campo con letra de menos de 16 px.
+   * En pantallas táctiles se fuerza 16 px, sin bloquear el zoom manual (accesibilidad).
+   */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-[#f8f9fc] text-gray-900;
+  }
+
+  /* Foco visible solo con teclado, coherente en toda la web */
+  :focus-visible {
+    @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-white;
+  }
+
+  /* Los campos de texto no cambian de color al enfocarlos: el cursor ya indica dónde se escribe */
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  textarea:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  img {
+    @apply select-none;
+  }
+
+  ::selection {
+    @apply bg-brand text-gray-900;
+  }
+
+  /*
+   * Barras de scroll finas y gris claro, solo la barrita (sin flechas).
+   * - Chrome, Edge y Safari: pseudoelementos -webkit- (permiten ocultar las flechas).
+   *   Ojo: si se definen scrollbar-width/scrollbar-color, Chrome ignora estos estilos
+   *   y dibuja su barra nativa con flechas; por eso las propiedades estándar van solo para Firefox.
+   * - Firefox: propiedades estándar (su barra fina no tiene flechas).
+   * Los carruseles con .no-scrollbar las siguen ocultando.
+   */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: theme(colors.gray.300) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-color: theme(colors.gray.300);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: theme(colors.gray.400);
   }
 }
 
+@layer components {
+  /* Contenedor de página: mismo ancho y márgenes en toda la web */
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
 
-::-webkit-scrollbar {
-  display: none; 
+  /* Tarjetas */
+  .card {
+    @apply rounded-2xl border border-gray-200/80 bg-white shadow-card;
+  }
+  .card-interactive {
+    @apply card transition-[box-shadow,border-color] duration-200 ease-out hover:border-gray-300 hover:shadow-card-hover;
+  }
+
+  /* Tipografía */
+  .eyebrow {
+    @apply w-fit rounded-md bg-brand px-2 py-1 text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-gray-900;
+  }
+  /* Subrayado tipo rotulador para destacar palabras en titulares */
+  .highlight {
+    @apply bg-no-repeat;
+    background-image: linear-gradient(theme(colors.brand.DEFAULT), theme(colors.brand.DEFAULT));
+    background-size: 100% 0.38em;
+    background-position: 0 88%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .heading-display {
+    @apply font-dm-serif text-4xl leading-[1.05] tracking-tight text-gray-900 md:text-5xl;
+  }
+  .heading-section {
+    @apply text-2xl font-bold tracking-tight text-gray-900 md:text-[1.75rem];
+  }
+  .text-muted {
+    @apply text-gray-500;
+  }
+
+  /* Botones */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold
+      transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gray-900 text-white hover:bg-gray-800 active:bg-black;
+  }
+  .btn-brand {
+    @apply btn bg-brand text-gray-900 ring-1 ring-inset ring-black/5 hover:bg-brand-strong active:bg-brand-strong;
+  }
+  .btn-secondary {
+    @apply btn border border-gray-200 bg-white text-gray-900 hover:bg-gray-50;
+  }
+  .btn-icon {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700
+      transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-40;
+  }
+
+  /* Etiquetas */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none;
+  }
+  .badge-brand {
+    @apply badge bg-brand text-gray-900;
+  }
+  .badge-neutral {
+    @apply badge bg-gray-100 text-gray-600;
+  }
+
+  /* Enlaces de texto */
+  .link-arrow {
+    @apply inline-flex items-center gap-1 text-sm font-semibold text-gray-900 underline decoration-brand-strong decoration-2 underline-offset-4
+      transition-colors duration-150 hover:decoration-gray-900;
+  }
 }
 
+@layer utilities {
+  /* Ocultar la barra de scroll solo donde se pide (carruseles horizontales) */
+  .no-scrollbar {
+    scrollbar-width: none;
+    /* El gesto horizontal se queda en la fila: no arrastra la página ni dispara "atrás" en el móvil */
+    overscroll-behavior-x: contain;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+}
+
+/* Respeta a quien prefiere menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

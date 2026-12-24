@@ -1,53 +1,46 @@
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom'
-import { getCategoryInfo, getProductsFiltered } from '../api';
+import { useQuery } from '@tanstack/react-query'
+import { categoryQuery } from '../api/queries';
 import { FAQ } from '../components/FAQ';
-import ProductsGrid from '../components/ProductsGrid';
 import Brands from '../components/Brands';
-import { useEffect } from 'react';
-import { Skeleton } from '@heroui/react';
+import SellConditions from '../components/SellConditions';
+import ProductBrowser from '../components/catalog/ProductBrowser';
+import CategoryHero from '../components/catalog/CategoryHero';
+import BuyingGuide from '../components/BuyingGuide';
 
 export default function CategoryDetails() {
     const { id } = useParams();
 
-    const { data: products, isPending: pPending, isError: pError } = useQuery({
-        queryKey: [`category-products-${id}`],
-        queryFn: () => getProductsFiltered(id),
-    });
-    
-    const { data: categoryInfo, isPending: cPending, isError: cError } = useQuery({
-        queryKey: [`category-info-${id}`],
-        queryFn: () => getCategoryInfo(id),
-    });
+    // La categoría (título) y los productos/marcas salen en paralelo
+    const { data: categoryInfo, isPending: cPending, isError: cError } = useQuery(categoryQuery(id));
 
-    // Efecto para el título
     useEffect(() => {
-        if (categoryInfo) {
-            document.title = `${categoryInfo.name} reacondicionados`;
-        }        
+        if (categoryInfo) document.title = `${categoryInfo.name} reacondicionados | ReMarket`;
     }, [categoryInfo]);
 
+    // Memo: el objeto debe ser estable para no recalcular los filtros en cada render
+    const fixed = useMemo(() => ({ category: id }), [id]);
+    const categoryName = categoryInfo?.name;
+
     return (
-        <div className='space-y-10'>
-            {/* Título: Si no hay info, mostramos un esqueleto de texto */}
-            {cPending || cError ? (
-                <Skeleton className="w-1/3 h-10 rounded-lg" />
-            ) : (
-                <h1 className='text-4xl md:text-5xl font-medium font-dm-serif'>
-                    {categoryInfo?.name} reacondicionados
-                </h1>
-            )}
+        <div className="space-y-12 md:space-y-16">
+            <div className="space-y-4">
+                <CategoryHero
+                    crumbs={[{ label: "Inicio", to: "/" }, { label: categoryName ?? "…" }]}
+                    title={categoryName ? `${categoryName} reacondicionados` : undefined}
+                    isLoading={cPending}
+                    description="Revisados por profesionales, con 24 meses de garantía y hasta un 70% más baratos que nuevos."
+                />
+                <SellConditions />
+            </div>
 
-            {/* Brands: Siempre renderizamos, el componente interno maneja su carga */}
-            <Brands category={categoryInfo!} isLoadingCategory={cPending || cError} />
+            <Brands categoryId={id} categoryName={categoryName} isLoadingCategory={cPending || cError} />
 
-            {/* Grid de productos: Siempre renderizamos */}
-            <ProductsGrid 
-                productsList={products} 
-                isLoading={pPending || pError} 
-            />
+            <ProductBrowser key={id} fixed={fixed} showCategoryFilter={false} />
 
-            <div className='p-6 md:p-20 rounded-xl bg-white'>
+            <div className="grid gap-6 lg:grid-cols-2">
+                <BuyingGuide categoryName={categoryName} />
                 <FAQ />
             </div>
         </div>

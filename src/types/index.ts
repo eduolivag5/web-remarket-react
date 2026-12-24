@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 /* PRECIOS */
 export const PriceSchema = z.object({
+    status_int: z.number().optional(),
     status: z.string(),
     price: z.number()
 })
@@ -16,12 +17,14 @@ export type PricesList = z.infer<typeof PricesListSchema>
 export const ProductSchema = z.object({
     id: z.string(),
     createdAt: z.string(),
+    category: z.number().optional(),
     brand: z.number(),
     nameShort: z.string(),
     name: z.string(),
     colors: z.array(z.string()),
     storages: z.array(z.number()),
     images: z.array(z.string()),
+    tags: z.array(z.string()).nullable().optional(),
     prices: z.array(PriceSchema)
 })
 export const ProductsListSchema = z.array(ProductSchema)
